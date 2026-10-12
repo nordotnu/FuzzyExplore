@@ -1,0 +1,11 @@
+# build output
+bin/
+obj/
+dist/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo

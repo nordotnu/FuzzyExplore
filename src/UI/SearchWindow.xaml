@@ -1,0 +1,176 @@
+<Window x:Class="ExplorerFzf.UI.SearchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:ExplorerFzf.UI"
+        x:ClassModifier="internal"
+        Title="ExplorerFzf"
+        Width="740" Height="500"
+        WindowStyle="SingleBorderWindow" ResizeMode="NoResize"
+        ShowInTaskbar="False" Topmost="True" WindowStartupLocation="Manual"
+        Background="Transparent"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" GlassFrameThickness="-1" ResizeBorderThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False" NonClientFrameEdges="None" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <Style x:Key="SearchBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="SelectionOpacity" Value="0.4" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="AcceptsReturn" Value="False" />
+            <Setter Property="AcceptsTab" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="KeyCap" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource KeyBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KeyBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="MinWidth" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="0,0,3,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="KeyText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="KeyGlyph" TargetType="TextBlock" BasedOn="{StaticResource KeyText}">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="10" />
+        </Style>
+
+        <Style x:Key="HintLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Margin" Value="3,0,16,1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Chip" TargetType="Border">
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="9,2,9,3" />
+            <Setter Property="Margin" Value="2,0,0,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style x:Key="ChipText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Surface" Background="{DynamicResource SurfaceBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56" />
+                <RowDefinition Height="30" />
+                <RowDefinition Height="1" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="38" />
+            </Grid.RowDefinitions>
+
+            <!-- Search box -->
+            <Grid Grid.Row="0" Margin="20,0,18,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="16"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,2,0,0" />
+                <Grid Grid.Column="1" Margin="12,0,12,0">
+                    <TextBlock x:Name="Placeholder" Text="Search files and folders" FontSize="18" Margin="2,0,0,0"
+                               Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False" />
+                    <TextBox x:Name="SearchBox" Style="{StaticResource SearchBoxStyle}" />
+                </Grid>
+                <TextBlock x:Name="CountText" Grid.Column="2" FontSize="12" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextTertiaryBrush}" Typography.NumeralAlignment="Tabular" />
+            </Grid>
+
+            <!-- Scope: folder + filter -->
+            <Grid Grid.Row="1" Margin="20,0,14,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <DockPanel VerticalAlignment="Center" LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE8B7;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                               Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="1,1,8,0" />
+                    <TextBlock x:Name="RootText" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="ChipAll" Style="{StaticResource Chip}" Tag="All"><TextBlock Style="{StaticResource ChipText}" Text="All" /></Border>
+                    <Border x:Name="ChipFiles" Style="{StaticResource Chip}" Tag="Files"><TextBlock Style="{StaticResource ChipText}" Text="Files" /></Border>
+                    <Border x:Name="ChipFolders" Style="{StaticResource Chip}" Tag="Folders"><TextBlock Style="{StaticResource ChipText}" Text="Folders" /></Border>
+                    <Border Style="{StaticResource KeyCap}" Margin="8,0,0,0"><TextBlock Style="{StaticResource KeyText}" Text="Tab" /></Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- Divider + indexing progress -->
+            <Border Grid.Row="2" Background="{DynamicResource DividerBrush}" />
+            <Canvas Grid.Row="2" x:Name="ProgressTrack" ClipToBounds="True" Visibility="Collapsed" Margin="0,-1,0,0" Height="2" VerticalAlignment="Top">
+                <Rectangle x:Name="ProgressBar" Width="160" Height="2" RadiusX="1" RadiusY="1" Fill="{DynamicResource AccentBrush}">
+                    <Rectangle.RenderTransform>
+                        <TranslateTransform x:Name="ProgressShift" X="-160" />
+                    </Rectangle.RenderTransform>
+                </Rectangle>
+            </Canvas>
+
+            <!-- Results -->
+            <ui:ResultsView x:Name="Results" Grid.Row="3" Margin="6,6,6,6" />
+
+            <!-- Footer -->
+            <Border Grid.Row="4" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+                <Grid Margin="18,0,18,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyGlyph}" Text="&#xE751;" /></Border>
+                        <TextBlock x:Name="EnterLabel" Style="{StaticResource HintLabel}" Text="Open" />
+
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Ctrl" /></Border>
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyGlyph}" Text="&#xE751;" /></Border>
+                        <TextBlock Style="{StaticResource HintLabel}" Text="Show in folder" />
+
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Ctrl" /></Border>
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="C" /></Border>
+                        <TextBlock Style="{StaticResource HintLabel}" Text="Copy path" />
+
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Alt" /></Border>
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyGlyph}" Text="&#xE74A;" /></Border>
+                        <TextBlock Style="{StaticResource HintLabel}" Text="Parent folder" />
+                    </StackPanel>
+                    <TextBlock x:Name="StatusText" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource TextTertiaryBrush}" Typography.NumeralAlignment="Tabular" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
