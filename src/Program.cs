@@ -1,26 +1,40 @@
 using System.Diagnostics;
 using System.Text;
 using System.Windows;
-using ExplorerFzf.Fzf;
-using ExplorerFzf.Indexing;
-using ExplorerFzf.Search;
-using ExplorerFzf.Shell;
+using FuzzyExplore.Fzf;
+using FuzzyExplore.Indexing;
+using FuzzyExplore.Search;
+using FuzzyExplore.Shell;
 
-namespace ExplorerFzf;
+namespace FuzzyExplore;
 
 internal static class Program
 {
+    private const string ShowEventName = @"Local\FuzzyExplore.Show";
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int processId);
+
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Contains("--uninstall")) return Uninstall(quiet: args.Contains("--quiet"));
+        if (args.Contains("--uninstall") && !AppPackage.IsPackaged) return Uninstall(quiet: args.Contains("--quiet"));
         if (args.Length > 0 && DevCommands.TryRun(args, out int exitCode)) return exitCode;
 
-        using var mutex = new Mutex(initiallyOwned: true, @"Local\ExplorerFzf.SingleInstance", out bool isFirst);
+        using var mutex = new Mutex(initiallyOwned: true, @"Local\FuzzyExplore.SingleInstance", out bool isFirst);
         if (!isFirst)
         {
-            MessageBox.Show("ExplorerFzf is already running.\n\nPress the hotkey (default Ctrl+P) in a File Explorer window, or use the tray icon.",
-                "ExplorerFzf", MessageBoxButton.OK, MessageBoxImage.Information);
+            // Already running (e.g. started at sign-in, then launched from Start): bring up its welcome window.
+            if (EventWaitHandle.TryOpenExisting(ShowEventName, out var show))
+            {
+                AllowSetForegroundWindow(-1 /*ASFW_ANY*/);
+                using (show) show.Set();
+            }
+            else
+            {
+                MessageBox.Show("FuzzyExplore is already running.\n\nPress the hotkey (default Ctrl+P) in a File Explorer window, or use the tray icon.",
+                    "FuzzyExplore", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
             return 0;
         }
 
@@ -38,6 +52,10 @@ internal static class Program
             (_, _) => app.Dispatcher.BeginInvoke(() => app.Shutdown()), null, Timeout.Infinite, executeOnlyOnce: true);
 
         AppHost? host = null;
+        using var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        ThreadPool.RegisterWaitForSingleObject(showSignal,
+            (_, _) => app.Dispatcher.BeginInvoke(() => host?.ShowWelcome()), null, Timeout.Infinite, executeOnlyOnce: false);
+
         app.Startup += (_, _) => host = new AppHost(args);
         app.Exit += (_, _) => host?.Dispose();
         app.Run();
@@ -51,14 +69,14 @@ internal static class Program
         {
             Installation.Uninstall();
             if (!quiet)
-                MessageBox.Show($"ExplorerFzf has been uninstalled.\n\nYour settings are kept in {Settings.Folder}.",
-                    "ExplorerFzf", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show($"FuzzyExplore has been uninstalled.\n\nYour settings are kept in {Settings.Folder}.",
+                    "FuzzyExplore", MessageBoxButton.OK, MessageBoxImage.Information);
             return 0;
         }
         catch (Exception ex)
         {
             LogError(ex);
-            if (!quiet) MessageBox.Show($"Uninstall failed: {ex.Message}", "ExplorerFzf", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (!quiet) MessageBox.Show($"Uninstall failed: {ex.Message}", "FuzzyExplore", MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
     }
@@ -88,6 +106,9 @@ internal static class DevCommands
                 return true;
             case "--bench" when args.Length >= 3:
                 File.WriteAllText(args[2], Bench(args[1], args.Skip(3).ToArray()));
+                return true;
+            case "--diag" when args.Length >= 2:
+                File.WriteAllText(args[1], Diagnostics(args.Length > 2 ? args[2] : null));
                 return true;
             case "--navtest" when args.Length >= 3:
                 File.WriteAllText(Path.Combine(Path.GetTempPath(), "efzf", "nav.txt"), NavTest(args[1], args[2], args.Length > 3 ? args[3] : null));
@@ -145,6 +166,26 @@ internal static class DevCommands
                 fresh.RunSync(new SearchRequest(index, q, Filter.All, 500));
             sb.AppendLine($"query '{q}': {snap!.MatchCount:N0} matches; full scan {cold.Elapsed.TotalMilliseconds:0.0} ms; typed char-by-char {typed:0.0} ms total");
             foreach (var id in snap.Top.Take(5)) sb.AppendLine($"    {index.RelativePath(id)}");
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>Packaging diagnostics: identity, settings location, startup task (optionally switched "on"/"off").</summary>
+    private static string Diagnostics(string? startup)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"version          {AppInfo.Version}");
+        sb.AppendLine($"packaged         {AppPackage.IsPackaged}  family={AppPackage.FamilyName ?? "-"}");
+        sb.AppendLine($"exe              {Environment.ProcessPath}");
+        sb.AppendLine($"settings folder  {Settings.Folder}");
+        sb.AppendLine($"signed-in launch {Autostart.LaunchedAtSignIn([])}");
+        if (AppPackage.IsPackaged) sb.AppendLine($"startup task     {AppPackage.GetStartupState()}");
+        sb.AppendLine($"autostart        {Autostart.IsEnabled}");
+        if (startup is "on" or "off")
+        {
+            string? message = Autostart.Set(startup == "on");
+            sb.AppendLine($"set {startup,-3}           -> enabled={Autostart.IsEnabled}" +
+                          (AppPackage.IsPackaged ? $" state={AppPackage.GetStartupState()}" : "") + (message != null ? $" ({message})" : ""));
         }
         return sb.ToString();
     }

@@ -1,0 +1,200 @@
+<Window x:Class="FuzzyExplore.UI.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="internal"
+        Title="FuzzyExplore"
+        Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SurfaceBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <Style x:Key="KeyCap" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource KeyBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KeyBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1,1,1,2" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="7,0" />
+            <Setter Property="MinWidth" Value="26" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="KeyText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="KeyGlyph" TargetType="TextBlock" BasedOn="{StaticResource KeyText}">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style x:Key="TipText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="ButtonBase" TargetType="Button">
+            <Setter Property="MinWidth" Value="104" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="16,0,16,1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Bd" CornerRadius="4" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" />
+                            <Border x:Name="Focus" CornerRadius="6" Margin="-3" BorderThickness="2"
+                                    BorderBrush="{DynamicResource TextPrimaryBrush}" Visibility="Collapsed" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.88" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.75" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="Visibility" Value="Visible" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Grid>
+                                <Border x:Name="Box" Width="18" Height="18" CornerRadius="4" BorderThickness="1"
+                                        BorderBrush="{DynamicResource TextTertiaryBrush}" Background="Transparent" />
+                                <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                           Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="Collapsed" />
+                                <Border x:Name="Focus" Width="24" Height="24" CornerRadius="6" BorderThickness="2"
+                                        BorderBrush="{DynamicResource TextPrimaryBrush}" Visibility="Collapsed" />
+                            </Grid>
+                            <ContentPresenter Margin="10,0,0,1" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="Visibility" Value="Visible" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="Hyperlink">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="TextDecorations" Value="{x:Null}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="TextDecorations" Value="Underline" /></Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="28,26,28,22">
+        <!-- Header -->
+        <StackPanel Orientation="Horizontal">
+            <Image x:Name="Logo" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality" />
+            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="FuzzyExplore" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock x:Name="Subtitle" Margin="0,1,0,0" Text="Fuzzy finder for File Explorer" Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- How to use -->
+        <Border Margin="0,20,0,0" Padding="18,16" CornerRadius="6"
+                Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
+            <StackPanel>
+                <WrapPanel>
+                    <TextBlock Text="Open any File Explorer window and press" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <StackPanel x:Name="HotkeyKeys" Orientation="Horizontal" VerticalAlignment="Center" />
+                </WrapPanel>
+                <TextBlock Margin="0,8,0,0" Style="{StaticResource TipText}">
+                    Then type a few letters of any file or folder name. Matching is fuzzy, like fzf:
+                    <Run Foreground="{DynamicResource TextPrimaryBrush}">ordctl</Run> finds
+                    <Run Foreground="{DynamicResource TextPrimaryBrush}">OrdersController.cs</Run>.
+                </TextBlock>
+
+                <Border Height="1" Margin="0,14" Background="{DynamicResource DividerBrush}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="84" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyGlyph}" Text="&#xE751;" /></Border>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Style="{StaticResource TipText}" Margin="0,0,0,8" Text="Go to the folder in the same tab, or open the file" />
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Ctrl" /></Border>
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyGlyph}" Text="&#xE751;" /></Border>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource TipText}" Margin="0,0,0,8" Text="Show it selected in its folder" />
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Tab" /></Border>
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource TipText}" Margin="0,0,0,8" Text="Show only files, or only folders" />
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal">
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Alt" /></Border>
+                        <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyGlyph}" Text="&#xE74A;" /></Border>
+                    </StackPanel>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource TipText}" Text="Search the parent folder instead" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <CheckBox x:Name="StartupBox" Content="Start with Windows" Margin="2,18,0,0" />
+        <TextBlock x:Name="StatusText" Margin="30,6,0,0" FontSize="12" TextWrapping="Wrap" Visibility="Collapsed"
+                   Foreground="{DynamicResource TextSecondaryBrush}" />
+
+        <!-- Footer -->
+        <Grid Margin="0,22,0,0">
+            <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}">
+                <Hyperlink x:Name="SettingsLink">Settings</Hyperlink>
+                <Run Text="  ·  " />
+                <Hyperlink x:Name="NoticesLink">Third-party notices</Hyperlink>
+            </TextBlock>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="OpenExplorerButton" Content="Open File Explorer" Style="{StaticResource SecondaryButton}" />
+                <Button x:Name="GotItButton" Content="Got it" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" IsDefault="True" IsCancel="True" />
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</Window>

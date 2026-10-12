@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using ExplorerFzf.Interop;
+using FuzzyExplore.Interop;
 
-namespace ExplorerFzf.Shell;
+namespace FuzzyExplore.Shell;
 
 #region COM interfaces
 

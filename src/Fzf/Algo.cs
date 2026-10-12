@@ -1,7 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace ExplorerFzf.Fzf;
+namespace FuzzyExplore.Fzf;
 
 // A C# port of fzf's matching algorithms (github.com/junegunn/fzf, src/algo/algo.go, MIT license),
 // configured for fzf's "path" scoring scheme, which is what fzf uses with its built-in file walker.

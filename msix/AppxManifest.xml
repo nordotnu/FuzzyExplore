@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX manifest template for the Microsoft Store build. build-msix.ps1 fills in the __TOKENS__:
+    __IDENTITY_NAME__, __PUBLISHER__, __PUBLISHER_DISPLAY_NAME__  from Partner Center (Product identity page)
+    __VERSION__                                                   from Directory.Build.props (x.y.z.0)
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop rescap">
+
+  <Identity Name="__IDENTITY_NAME__"
+            Publisher="__PUBLISHER__"
+            Version="__VERSION__"
+            ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>FuzzyExplore</DisplayName>
+    <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Fuzzy finder for File Explorer: press Ctrl+P in any Explorer window to find a file or folder and jump straight to it.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="FuzzyExplore" Executable="FuzzyExplore.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="FuzzyExplore"
+        Description="Fuzzy finder for File Explorer (Ctrl+P)"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png"
+                         Square71x71Logo="Assets\SmallTile.png"
+                         Square310x310Logo="Assets\LargeTile.png"
+                         ShortName="FuzzyExplore" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- Start at sign-in (after the first launch). Users can turn it off in the app, Task Manager or Settings > Apps > Startup.
+             TaskId must match AppPackage.StartupTaskId in src\Shell\AppPackage.cs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="FuzzyExplore.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="FuzzyExploreStartup" Enabled="true" DisplayName="FuzzyExplore" />
+        </desktop:Extension>
+
+        <!-- Lets "fuzzyexplore" be started from Run / a terminal. -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="FuzzyExplore.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="fuzzyexplore.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Required for every packaged desktop (Win32) app: the hotkey, tray icon and File Explorer integration
+         use normal desktop APIs. No network capability: the app never goes online. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -4,21 +4,25 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using Microsoft.Win32;
 
-namespace ExplorerFzf.Shell;
+namespace FuzzyExplore.Shell;
 
 /// <summary>
-/// Per-user install layout (no admin rights): the exe in %LOCALAPPDATA%\Programs\ExplorerFzf,
+/// Per-user install layout (no admin rights): the exe in %LOCALAPPDATA%\Programs\FuzzyExplore,
 /// a Start menu shortcut, an "Installed apps" entry and an optional Run key for startup.
 /// Shared by the setup program (install) and the app itself (--uninstall).
 /// </summary>
 internal static class Installation
 {
-    public const string AppName = "ExplorerFzf";
-    public const string ExeName = "ExplorerFzf.exe";
+    public const string AppName = "FuzzyExplore";
+    public const string ExeName = "FuzzyExplore.exe";
     public const string Publisher = "Nour Mazoukh";
     public const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    public const string ExitEventName = @"Local\ExplorerFzf.Exit";
-    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ExplorerFzf";
+    public const string ExitEventName = @"Local\FuzzyExplore.Exit";
+    public const string AutostartArgument = "--autostart";
+    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FuzzyExplore";
+
+    // Version 1.0 was called ExplorerFzf; the setup removes that install so the two don't fight over the hotkey.
+    private const string LegacyName = "ExplorerFzf";
 
     public static string InstallDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", AppName);
@@ -28,7 +32,7 @@ internal static class Installation
     private static string ShortcutPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk");
 
-    public static string RunValue(string exe) => $"\"{exe}\"";
+    public static string RunValue(string exe) => $"\"{exe}\" {AutostartArgument}";
 
     public static string? InstalledVersion
     {
@@ -43,6 +47,7 @@ internal static class Installation
 
     public static void Install(Stream exe, bool startWithWindows)
     {
+        RemoveLegacyInstall();
         StopRunningInstances();
         Directory.CreateDirectory(InstallDir);
 
@@ -53,7 +58,7 @@ internal static class Installation
         var info = FileVersionInfo.GetVersionInfo(InstalledExe);
         string version = $"{info.FileMajorPart}.{info.FileMinorPart}.{info.FileBuildPart}";
 
-        CreateShortcut(ShortcutPath, InstalledExe, "fzf-style fuzzy finder for File Explorer (Ctrl+P)");
+        CreateShortcut(ShortcutPath, InstalledExe, "Fuzzy finder for File Explorer: press Ctrl+P in any Explorer window");
         WriteUninstallEntry(version, new FileInfo(InstalledExe).Length);
         SetStartWithWindows(startWithWindows);
     }
@@ -86,7 +91,7 @@ internal static class Installation
 
     // ---- uninstall -----------------------------------------------------------------------------
 
-    /// <summary>Removes everything except the user's settings in %APPDATA%\ExplorerFzf.</summary>
+    /// <summary>Removes everything except the user's settings in %APPDATA%\FuzzyExplore.</summary>
     public static void Uninstall()
     {
         StopRunningInstances();
@@ -115,9 +120,40 @@ internal static class Installation
         }
     }
 
+    /// <summary>Stops and removes an ExplorerFzf 1.0 install (process, startup entry, shortcut, uninstall entry, files).</summary>
+    private static void RemoveLegacyInstall()
+    {
+        var running = Process.GetProcessesByName(LegacyName);
+        if (running.Length > 0)
+        {
+            if (EventWaitHandle.TryOpenExisting($@"Local\{LegacyName}.Exit", out var exit))
+            {
+                using (exit) exit.Set();
+            }
+            foreach (var p in running)
+            {
+                try { if (!p.WaitForExit(3000)) { p.Kill(); p.WaitForExit(2000); } }
+                catch { /* already exited */ }
+                finally { p.Dispose(); }
+            }
+        }
+
+        using (var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true))
+            run?.DeleteValue(LegacyName, throwOnMissingValue: false);
+        Registry.CurrentUser.DeleteSubKeyTree($@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{LegacyName}", throwOnMissingSubKey: false);
+        try { File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), LegacyName + ".lnk")); }
+        catch { /* already gone */ }
+        string legacyDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", LegacyName);
+        if (Directory.Exists(legacyDir))
+        {
+            try { Retry(() => Directory.Delete(legacyDir, recursive: true)); }
+            catch { /* leftover files are harmless */ }
+        }
+    }
+
     // ---- helpers -------------------------------------------------------------------------------
 
-    /// <summary>Asks a running ExplorerFzf to exit (named event), then force-closes anything left.</summary>
+    /// <summary>Asks a running FuzzyExplore to exit (named event), then force-closes anything left.</summary>
     public static void StopRunningInstances()
     {
         int self = Environment.ProcessId;

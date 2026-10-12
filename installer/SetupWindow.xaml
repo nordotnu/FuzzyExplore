@@ -1,8 +1,8 @@
-<Window x:Class="ExplorerFzf.Setup.SetupWindow"
+<Window x:Class="FuzzyExplore.Setup.SetupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:ClassModifier="internal"
-        Title="ExplorerFzf Setup"
+        Title="FuzzyExplore Setup"
         Width="520" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgBrush}"
@@ -90,7 +90,7 @@
         <StackPanel Orientation="Horizontal">
             <Image x:Name="Logo" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality" />
             <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="ExplorerFzf" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgBrush}" />
+                <TextBlock Text="FuzzyExplore" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource FgBrush}" />
                 <TextBlock x:Name="Subtitle" Margin="0,1,0,0" Foreground="{DynamicResource FgSecondaryBrush}" />
             </StackPanel>
         </StackPanel>
@@ -105,7 +105,7 @@
                 Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1">
             <StackPanel>
                 <CheckBox x:Name="StartupBox" Content="Start with Windows" IsChecked="True" />
-                <CheckBox x:Name="LaunchBox" Content="Launch ExplorerFzf when setup finishes" IsChecked="True" Margin="0,12,0,0" />
+                <CheckBox x:Name="LaunchBox" Content="Launch FuzzyExplore when setup finishes" IsChecked="True" Margin="0,12,0,0" />
                 <TextBlock x:Name="LocationText" Margin="0,14,0,0" FontSize="12" TextWrapping="Wrap"
                            Foreground="{DynamicResource FgTertiaryBrush}" />
             </StackPanel>
@@ -120,7 +120,7 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel Margin="14,0,0,0">
-                    <TextBlock x:Name="DoneTitle" Text="ExplorerFzf is installed" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource FgBrush}" />
+                    <TextBlock x:Name="DoneTitle" Text="FuzzyExplore is installed" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource FgBrush}" />
                     <TextBlock x:Name="DoneText" Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="19" Foreground="{DynamicResource FgSecondaryBrush}" />
                 </StackPanel>
             </DockPanel>

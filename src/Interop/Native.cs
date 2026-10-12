@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace ExplorerFzf.Interop;
+namespace FuzzyExplore.Interop;
 
 internal static unsafe class Native
 {

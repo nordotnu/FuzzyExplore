@@ -8,11 +8,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
-    <AssemblyName>ExplorerFzf</AssemblyName>
-    <RootNamespace>ExplorerFzf</RootNamespace>
+    <AssemblyName>FuzzyExplore</AssemblyName>
+    <RootNamespace>FuzzyExplore</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Description>fzf-style fuzzy finder for Windows File Explorer</Description>
+    <Description>Fuzzy finder for Windows File Explorer</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
 
     <!-- Startup / runtime speed. (No InvariantGlobalization: WPF's caret needs the keyboard layout's culture.) -->
@@ -20,7 +20,8 @@
     <TieredPGO>true</TieredPGO>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
 
-    <!-- Publish: one framework-dependent exe, precompiled (ReadyToRun) -->
+    <!-- Publish: one framework-dependent exe, precompiled (ReadyToRun).
+         build-msix.ps1 overrides these for the Store: self-contained folder, since Store users may not have .NET. -->
     <SelfContained>false</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <PublishReadyToRun>true</PublishReadyToRun>
@@ -30,6 +31,8 @@
 
   <ItemGroup>
     <Using Include="System.IO" />
+    <Resource Include="Assets\app.ico" />
+    <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.txt" LogicalName="THIRD-PARTY-NOTICES.txt" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using ExplorerFzf.Interop;
+using FuzzyExplore.Interop;
 
-namespace ExplorerFzf.Shell;
+namespace FuzzyExplore.Shell;
 
 internal sealed record TrayMenuItem(string Text, Action? OnClick = null, bool Checked = false, bool Enabled = true)
 {

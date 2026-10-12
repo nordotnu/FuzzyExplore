@@ -1,4 +1,4 @@
-namespace ExplorerFzf.Indexing;
+namespace FuzzyExplore.Indexing;
 
 /// <summary>The live index for one root, plus an optional background refresh that replaces it when done.</summary>
 internal sealed class IndexSlot(FileIndex current)

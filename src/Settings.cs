@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace ExplorerFzf;
+namespace FuzzyExplore;
 
 internal sealed class Settings
 {
@@ -32,8 +32,17 @@ internal sealed class Settings
     /// <summary>Render with the GPU. Off by default: software rendering is as fast here and uses ~150 MB less memory. Needs a restart.</summary>
     public bool GpuRendering { get; set; }
 
+    private static string RoamingFolder(string app) =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), app);
+
+    /// <summary>
+    /// %APPDATA%\FuzzyExplore normally. In the Store (MSIX) build, AppData writes are redirected into the package,
+    /// where Notepad couldn't find them, so the package's own LocalCache folder is used directly instead.
+    /// </summary>
     [JsonIgnore]
-    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ExplorerFzf");
+    public static string Folder { get; } = Shell.AppPackage.LocalCacheFolder is { } cache
+        ? Path.Combine(cache, "Settings")
+        : RoamingFolder("FuzzyExplore");
 
     [JsonIgnore]
     public static string FilePath => Path.Combine(Folder, "settings.json");
@@ -44,6 +53,7 @@ internal sealed class Settings
         error = null;
         try
         {
+            if (!File.Exists(FilePath)) MigrateFromOlderLocation();
             if (File.Exists(FilePath))
             {
                 var json = File.ReadAllText(FilePath);
@@ -62,6 +72,23 @@ internal sealed class Settings
         var defaults = new Settings();
         defaults.Save();
         return defaults;
+    }
+
+    /// <summary>Keeps the user's settings from the unpackaged build or from version 1.0 (named ExplorerFzf).</summary>
+    private static void MigrateFromOlderLocation()
+    {
+        foreach (var folder in new[] { RoamingFolder("FuzzyExplore"), RoamingFolder("ExplorerFzf") })
+        {
+            string candidate = Path.Combine(folder, "settings.json");
+            if (string.Equals(candidate, FilePath, StringComparison.OrdinalIgnoreCase) || !File.Exists(candidate)) continue;
+            try
+            {
+                Directory.CreateDirectory(Folder);
+                File.Copy(candidate, FilePath, overwrite: false);
+                return;
+            }
+            catch { /* start with defaults */ }
+        }
     }
 
     public void Save()

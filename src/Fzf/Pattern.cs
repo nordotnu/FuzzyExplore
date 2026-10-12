@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace ExplorerFzf.Fzf;
+namespace FuzzyExplore.Fzf;
 
 internal enum TermType : byte { Fuzzy, Exact, ExactBoundary, Prefix, Suffix, Equal }
 

@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using ExplorerFzf.Interop;
+using FuzzyExplore.Interop;
 
-namespace ExplorerFzf.Shell;
+namespace FuzzyExplore.Shell;
 
 /// <summary>Real shell icons, cached per file extension (no disk access needed).</summary>
 internal static class IconCache

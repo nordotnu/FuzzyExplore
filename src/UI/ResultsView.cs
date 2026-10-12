@@ -2,12 +2,12 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using ExplorerFzf.Fzf;
-using ExplorerFzf.Indexing;
-using ExplorerFzf.Search;
-using ExplorerFzf.Shell;
+using FuzzyExplore.Fzf;
+using FuzzyExplore.Indexing;
+using FuzzyExplore.Search;
+using FuzzyExplore.Shell;
 
-namespace ExplorerFzf.UI;
+namespace FuzzyExplore.UI;
 
 /// <summary>
 /// Custom-drawn, virtualized result list. Only the visible rows are measured and drawn,

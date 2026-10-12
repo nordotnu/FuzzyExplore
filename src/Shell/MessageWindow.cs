@@ -1,6 +1,6 @@
 using System.Windows.Interop;
 
-namespace ExplorerFzf.Shell;
+namespace FuzzyExplore.Shell;
 
 /// <summary>Hidden top-level window that receives hotkey, tray and broadcast messages.</summary>
 internal sealed class MessageWindow : IDisposable
@@ -12,7 +12,7 @@ internal sealed class MessageWindow : IDisposable
 
     public MessageWindow()
     {
-        var p = new HwndSourceParameters("ExplorerFzf")
+        var p = new HwndSourceParameters("FuzzyExplore")
         {
             Width = 0,
             Height = 0,

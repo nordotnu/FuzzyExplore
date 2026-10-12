@@ -3,10 +3,10 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using ExplorerFzf.Shell;
+using FuzzyExplore.Shell;
 using Microsoft.Win32;
 
-namespace ExplorerFzf.Setup;
+namespace FuzzyExplore.Setup;
 
 internal partial class SetupWindow : Window
 {
@@ -28,7 +28,7 @@ internal partial class SetupWindow : Window
         Icon = frames.FirstOrDefault(f => f.PixelWidth == 32) ?? frames[0];
 
         var v = Setup.Version;
-        Subtitle.Text = $"fzf for File Explorer  ·  version {v.Major}.{v.Minor}.{v.Build}";
+        Subtitle.Text = $"Fuzzy finder for File Explorer  ·  version {v.Major}.{v.Minor}.{v.Build}";
 
         string? installed = Installation.InstalledVersion;
         if (installed != null)

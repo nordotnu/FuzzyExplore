@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using ExplorerFzf.Interop;
+using FuzzyExplore.Interop;
 
-namespace ExplorerFzf.Shell;
+namespace FuzzyExplore.Shell;
 
 /// <summary>
 /// A hotkey that only exists while File Explorer is the foreground window.

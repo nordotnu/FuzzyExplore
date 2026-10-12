@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Enumeration;
 using System.Runtime.CompilerServices;
-using ExplorerFzf.Fzf;
+using FuzzyExplore.Fzf;
 
-namespace ExplorerFzf.Indexing;
+namespace FuzzyExplore.Indexing;
 
 [Flags]
 internal enum EntryFlags : byte { None = 0, Directory = 1, Hidden = 2, Link = 4 }
@@ -142,7 +142,7 @@ internal sealed class FileIndex
             {
                 IsBackground = true,
                 Priority = ThreadPriority.BelowNormal,
-                Name = "ExplorerFzf walker",
+                Name = "FuzzyExplore walker",
             }.Start();
         }
     }

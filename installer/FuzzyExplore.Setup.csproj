@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Per-user setup: embeds the published app (dist\ExplorerFzf.exe). Build with build.ps1. -->
+  <!-- Per-user setup: embeds the published app (dist\FuzzyExplore.exe). Build with build.ps1. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -8,9 +8,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <AssemblyName>ExplorerFzf-Setup</AssemblyName>
-    <RootNamespace>ExplorerFzf.Setup</RootNamespace>
-    <Description>ExplorerFzf setup</Description>
+    <AssemblyName>FuzzyExplore-Setup</AssemblyName>
+    <RootNamespace>FuzzyExplore.Setup</RootNamespace>
+    <Description>FuzzyExplore setup</Description>
     <ApplicationManifest>..\src\app.manifest</ApplicationManifest>
     <ApplicationIcon>..\src\Assets\app.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -18,13 +18,13 @@
     <PublishSingleFile>true</PublishSingleFile>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
-    <AppExe>$(MSBuildThisFileDirectory)..\dist\ExplorerFzf.exe</AppExe>
+    <AppExe>$(MSBuildThisFileDirectory)..\dist\FuzzyExplore.exe</AppExe>
   </PropertyGroup>
 
   <ItemGroup>
     <Using Include="System.IO" />
     <Compile Include="..\src\Shell\Installation.cs" Link="Installation.cs" />
-    <EmbeddedResource Include="$(AppExe)" LogicalName="ExplorerFzf.exe" Condition="Exists('$(AppExe)')" />
+    <EmbeddedResource Include="$(AppExe)" LogicalName="FuzzyExplore.exe" Condition="Exists('$(AppExe)')" />
     <Resource Include="..\src\Assets\app.ico" Link="app.ico" />
   </ItemGroup>
 

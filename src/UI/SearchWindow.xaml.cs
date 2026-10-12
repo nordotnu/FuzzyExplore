@@ -6,12 +6,12 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
-using ExplorerFzf.Indexing;
-using ExplorerFzf.Interop;
-using ExplorerFzf.Search;
-using ExplorerFzf.Shell;
+using FuzzyExplore.Indexing;
+using FuzzyExplore.Interop;
+using FuzzyExplore.Search;
+using FuzzyExplore.Shell;
 
-namespace ExplorerFzf.UI;
+namespace FuzzyExplore.UI;
 
 internal partial class SearchWindow : Window
 {
@@ -184,8 +184,11 @@ internal partial class SearchWindow : Window
         SearchBox.CaretIndex = query.Length;
     }
 
+    /// <summary>Dev/screenshot mode: text shown instead of the real folder path.</summary>
+    public string? RootDisplayOverride { get; set; }
+
     /// <summary>Dev/screenshot mode: show without taking focus and stay visible.</summary>
-    public void ShowPreview(string root, string? query, Filter filter)
+    public void ShowPreview(string root, string? query, Filter filter, bool offscreen = false)
     {
         _explorerHwnd = IntPtr.Zero;
         _tab = null;
@@ -194,7 +197,8 @@ internal partial class SearchWindow : Window
         _filter = filter;
         UpdateChips();
         SetRoot(root, keepQuery: false, null);
-        PositionNear(IntPtr.Zero);
+        if (offscreen) { Left = -30000; Top = -30000; }
+        else PositionNear(IntPtr.Zero);
         ShowActivated = false;
         Show();
         if (query != null) SetQuery(query);
@@ -249,7 +253,7 @@ internal partial class SearchWindow : Window
         _rootClock.Restart();
         _submittedIndex = null;
 
-        string shown = _root.Length > 3 ? _root.TrimEnd('\\') : _root;
+        string shown = RootDisplayOverride ?? (_root.Length > 3 ? _root.TrimEnd('\\') : _root);
         RootText.Text = virtualName != null ? $"{virtualName}  ·  searching {shown}" : shown;
         RootText.ToolTip = _root;
 

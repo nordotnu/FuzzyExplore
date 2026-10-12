@@ -1,13 +1,13 @@
 using System.Windows;
-using ExplorerFzf.Shell;
+using FuzzyExplore.Shell;
 
-namespace ExplorerFzf.Setup;
+namespace FuzzyExplore.Setup;
 
 internal static class Program
 {
     /// <summary>
-    /// ExplorerFzf-Setup.exe                 interactive setup
-    /// ExplorerFzf-Setup.exe --silent        install with defaults (start with Windows, launch)
+    /// FuzzyExplore-Setup.exe                 interactive setup
+    /// FuzzyExplore-Setup.exe --silent        install with defaults (start with Windows, launch)
     ///                       --no-startup    don't add to startup (with --silent)
     ///                       --no-launch     don't start the app afterwards (with --silent)
     /// </summary>

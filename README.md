@@ -1,30 +1,60 @@
-# ExplorerFzf
+# FuzzyExplore
 
-fzf for Windows File Explorer. Press **Ctrl+P** in any Explorer window, type, then press **Enter**. The current tab jumps to the folder or the file opens.
+Fuzzy finder for Windows File Explorer, in the style of fzf. Press **Ctrl+P** in any Explorer window, type, then press **Enter**. The current tab jumps to the folder or the file opens.
 
-No terminal and no copy-pasting paths.
+No terminal and no copy-pasting paths. (Version 1.0 was called ExplorerFzf; the setup removes that version and keeps its settings.)
 
-## Install
+There are two ways to ship it: the **Microsoft Store** package (MSIX, see below) and a **setup.exe** for direct installs.
+
+## Install with the setup
 
 ```powershell
-.\build.ps1                    # -> dist\ExplorerFzf-Setup.exe and dist\ExplorerFzf.exe
-.\dist\ExplorerFzf-Setup.exe   # per-user install, no admin rights
+.\build.ps1                    # -> dist\FuzzyExplore-Setup.exe and dist\FuzzyExplore.exe
+.\dist\FuzzyExplore-Setup.exe   # per-user install, no admin rights
 ```
 
 The setup:
 
-- installs to `%LOCALAPPDATA%\Programs\ExplorerFzf`
+- installs to `%LOCALAPPDATA%\Programs\FuzzyExplore`
 - adds a Start menu entry
 - starts with Windows (checkbox, on by default)
 - adds an entry in **Settings → Apps → Installed apps** so you can uninstall it
 
-Running a newer setup updates in place: it closes the running copy, replaces it and keeps your settings. Uninstalling also keeps your settings in `%APPDATA%\ExplorerFzf`.
+Running a newer setup updates in place: it closes the running copy, replaces it and keeps your settings. Uninstalling also keeps your settings in `%APPDATA%\FuzzyExplore`. The first launch shows a welcome window; launching it again while it runs (for example from Start) shows that window again.
 
-Silent options: `ExplorerFzf-Setup.exe --silent [--no-startup] [--no-launch]`. To uninstall from a script: `"%LOCALAPPDATA%\Programs\ExplorerFzf\ExplorerFzf.exe" --uninstall --quiet`.
+Silent options: `FuzzyExplore-Setup.exe --silent [--no-startup] [--no-launch]`. To uninstall from a script: `"%LOCALAPPDATA%\Programs\FuzzyExplore\FuzzyExplore.exe" --uninstall --quiet`.
 
-`dist\ExplorerFzf.exe` also works on its own without installing; it lives in the tray. Both executables need the .NET 10 Desktop Runtime. You can toggle **Start with Windows** at any time from the tray icon's menu.
+`dist\FuzzyExplore.exe` also works on its own without installing; it lives in the tray. Both executables need the .NET 10 Desktop Runtime. You can toggle **Start with Windows** at any time from the tray icon's menu.
 
-To release a new version, bump `<Version>` in `Directory.Build.props` and run `build.ps1`.
+To release a new version, bump `<Version>` in `Directory.Build.props` and run `build.ps1` (and `build-msix.ps1` for the Store).
+
+## Microsoft Store package
+
+```powershell
+.uild-msix.ps1 -IdentityName "<from Partner Center>" -Publisher "CN=<from Partner Center>" -PublisherDisplayName "<from Partner Center>"
+```
+
+This builds `dist\FuzzyExplore_<version>_x64.msix` (about 60 MB, since it includes the .NET runtime). It's unsigned; the Store signs it.
+
+- The three identity values are on Partner Center's **Product identity** page, after you reserve the name FuzzyExplore.
+- Without parameters you get a local test build. `-Register` installs it for the current user (needs Windows Developer Mode); remove it with `Get-AppxPackage FuzzyExplore.Dev | Remove-AppxPackage`.
+- Needs the Windows 10/11 SDK (`makeappx.exe`, `makepri.exe`).
+
+Everything else for the submission is in [`store/`](store/):
+
+- [`store/listing.md`](store/listing.md): the description, features, search terms, age-rating answers, notes for the certification testers and a step-by-step checklist
+- [`store/privacy-policy.html`](store/privacy-policy.html): the privacy policy to host
+- `store/screenshots/`: four 1920×1080 screenshots
+- `store/logos/`: box art and a Store logo
+
+In the Store build, the app behaves a little differently:
+
+- Start with Windows uses the package's startup task, so it also appears in Settings → Apps → Startup.
+- Settings live in the package's data folder; tray → Edit settings… opens the right file.
+- Windows installs, updates and uninstalls it, so `--uninstall` does nothing.
+- `fuzzyexplore` can be started from Run or a terminal.
+
+Images are generated from code: `tools\make-assets.ps1` draws the icon, all package logo sizes and the Store art. `tools\make-screenshots.ps1` renders the screenshots from a made-up demo project (run `build.ps1` first).
 
 ## Keys
 
@@ -61,7 +91,7 @@ Ranking is a C# port of fzf's own algorithm, using its `path` scheme (the one fz
 
 ## Settings
 
-`%APPDATA%\ExplorerFzf\settings.json` (tray → **Edit settings…**). Changes apply as soon as you save.
+`%APPDATA%\FuzzyExplore\settings.json`; in the Store build, the package's data folder (tray → **Edit settings…** opens it either way). Changes apply as soon as you save.
 
 ```jsonc
 {
@@ -77,7 +107,7 @@ Ranking is a C# port of fzf's own algorithm, using its `path` scheme (the one fz
 }
 ```
 
-Errors are written to `%APPDATA%\ExplorerFzf\error.log`.
+Errors are written to `error.log` in the same folder.
 
 ## Why it's fast
 
@@ -96,10 +126,14 @@ src/Fzf/          fzf algorithm port (FuzzyMatchV2, exact/prefix/suffix) + exten
 src/Indexing/     parallel directory walker, chunked index, per-root cache
 src/Search/       background search engine (incremental, parallel, top-K)
 src/Shell/        Explorer COM integration, focus-scoped hotkey, tray icon, shell icons,
-                  Installation.cs (install/uninstall layout, shared with the setup)
-src/UI/           search window (WPF) + custom-drawn results list, theme
-installer/        ExplorerFzf-Setup.exe (embeds dist\ExplorerFzf.exe)
+                  Installation.cs (setup layout), AppPackage.cs (MSIX identity, startup task)
+src/UI/           search window (WPF) + custom-drawn results list, welcome window, theme
+installer/        FuzzyExplore-Setup.exe (embeds dist\FuzzyExplore.exe)
+msix/             AppxManifest.xml template + generated package logos
+store/            Store listing, privacy policy, screenshots, listing art
+tools/            asset and screenshot generators
 Directory.Build.props   shared version number
+THIRD-PARTY-NOTICES.txt fzf's MIT license (also shown in the app)
 ```
 
-Developer commands (no UI): `--probe out.txt` lists the open Explorer windows and the folder each one shows. `--bench <folder> out.txt [queries…]` reports indexing and search timings. `--rank list.txt <query> out.txt` ranks a list of paths, for comparing with `fzf --filter --scheme=path`.
+Developer commands (no UI): `--diag out.txt [on|off]` reports packaging state (identity, settings folder, startup task) and can switch startup. `--probe out.txt` lists the open Explorer windows and the folder each one shows. `--bench <folder> out.txt [queries…]` reports indexing and search timings. `--rank list.txt <query> out.txt` ranks a list of paths, for comparing with `fzf --filter --scheme=path`.

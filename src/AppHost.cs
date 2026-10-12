@@ -2,12 +2,12 @@ using System.Diagnostics;
 using System.Runtime;
 using System.Windows;
 using System.Windows.Threading;
-using ExplorerFzf.Fzf;
-using ExplorerFzf.Indexing;
-using ExplorerFzf.Shell;
-using ExplorerFzf.UI;
+using FuzzyExplore.Fzf;
+using FuzzyExplore.Indexing;
+using FuzzyExplore.Shell;
+using FuzzyExplore.UI;
 
-namespace ExplorerFzf;
+namespace FuzzyExplore;
 
 /// <summary>Owns the long-lived pieces: tray icon, Explorer hotkey, search window, settings watcher.</summary>
 internal sealed class AppHost : IDisposable
@@ -20,6 +20,7 @@ internal sealed class AppHost : IDisposable
     private readonly DispatcherTimer _trimTimer;
     private readonly DispatcherTimer _reloadTimer;
     private FileSystemWatcher? _watcher;
+    private WelcomeWindow? _welcome;
     private bool _warnedHotkey;
 
     public AppHost(string[] args)
@@ -34,7 +35,7 @@ internal sealed class AppHost : IDisposable
         _window.Prewarm();
 
         _messages = new MessageWindow();
-        _tray = new TrayIcon(_messages, "ExplorerFzf") { MenuProvider = BuildMenu };
+        _tray = new TrayIcon(_messages, "FuzzyExplore") { MenuProvider = BuildMenu };
         _tray.Clicked += () => _window.Open(IntPtr.Zero, null);
 
         _hotkey = new ExplorerHotkey(_messages);
@@ -47,10 +48,13 @@ internal sealed class AppHost : IDisposable
         };
         ApplyHotkey();
 
+        bool devLaunch = args.Contains("--show") || args.Contains("--preview") || args.Contains("--welcome");
         if (loadError != null)
             _tray.ShowBalloon("Settings file has an error", $"Using defaults. {loadError}", warning: true);
-        else if (firstRun)
-            _tray.ShowBalloon("ExplorerFzf is running", $"Press {_hotkey.DisplayText} in any File Explorer window to search it.");
+        else if (firstRun && !devLaunch)
+            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, ShowWelcome);
+        else if (!devLaunch && !Autostart.LaunchedAtSignIn(args))
+            _tray.ShowBalloon("FuzzyExplore is running", $"Press {_hotkey.DisplayText} in any File Explorer window. Right-click the tray icon for options.");
 
         _reloadTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _reloadTimer.Tick += (_, _) => { _reloadTimer.Stop(); ReloadSettings(); };
@@ -88,28 +92,37 @@ internal sealed class AppHost : IDisposable
         _hotkey.TrySet("Ctrl+P", out _);
     }
 
+    /// <summary>The first-run / "How to use" window. Also shown when the app is launched while already running.</summary>
+    public void ShowWelcome()
+    {
+        if (_welcome == null)
+        {
+            _welcome = new WelcomeWindow(Theme.Create(_settings.Theme, acrylic: false), _hotkey.DisplayText);
+            _welcome.Closed += (_, _) => _welcome = null;
+        }
+        _welcome.ShowInFront();
+    }
+
     private IReadOnlyList<TrayMenuItem> BuildMenu() =>
     [
         new TrayMenuItem($"Press {_hotkey.DisplayText} in File Explorer", Enabled: false),
         new TrayMenuItem("Open search", () => _window.Open(IntPtr.Zero, null)),
+        new TrayMenuItem("How to use…", ShowWelcome),
         TrayMenuItem.Separator,
         new TrayMenuItem("Start with Windows", ToggleAutostart, Checked: Autostart.IsEnabled),
-        new TrayMenuItem("Edit settings…", OpenSettingsFile),
+        new TrayMenuItem("Edit settings…", AppInfo.OpenSettingsFile),
         TrayMenuItem.Separator,
         new TrayMenuItem("Exit", () => Application.Current.Shutdown()),
     ];
 
     private void ToggleAutostart()
     {
-        try { Autostart.Set(!Autostart.IsEnabled); }
+        try
+        {
+            if (Autostart.Set(!Autostart.IsEnabled) is { } message)
+                _tray.ShowBalloon("Start with Windows", message);
+        }
         catch (Exception ex) { _tray.ShowBalloon("Couldn't change startup setting", ex.Message, warning: true); }
-    }
-
-    private static void OpenSettingsFile()
-    {
-        if (!File.Exists(Settings.FilePath)) new Settings().Save();
-        try { Process.Start(new ProcessStartInfo(Settings.FilePath) { UseShellExecute = true }); }
-        catch { Process.Start(new ProcessStartInfo("notepad.exe", $"\"{Settings.FilePath}\"") { UseShellExecute = true }); }
     }
 
     private void WatchSettings()
@@ -167,16 +180,46 @@ internal sealed class AppHost : IDisposable
         }
 
         // --show <folder> [--query q]           open the finder on a folder (takes focus, like the hotkey)
-        // --preview <folder> [--query q] [--filter Files|Folders] [--down n]   same, but never takes focus
+        // --preview <folder> [--query q] [--filter Files|Folders] [--down n] [--display-root text]
+        //                                       same, but never takes focus (screenshots)
+        // --welcome                             show the welcome window without taking focus (screenshots)
+        // --theme dark|light, --no-acrylic      override the look for screenshots (not saved)
         string? show = Arg("--show"), preview = Arg("--preview");
-        if (show == null && preview == null) return;
+        bool welcome = args.Contains("--welcome");
+        if (show == null && preview == null && !welcome) return;
+        if (Arg("--theme") is { } theme) _settings.Theme = theme;
+        if (args.Contains("--no-acrylic")) _settings.Acrylic = false;
+        if (Arg("--accent") == "default") Theme.UseDefaultAccent = true;
+        _window.ApplySettings(_settings);
         string? query = Arg("--query");
+        // --render <png> [--scale n]            with --preview/--welcome: draw that window off-screen to a PNG, then exit
+        string? render = Arg("--render");
+        double scale = double.TryParse(Arg("--scale"), System.Globalization.CultureInfo.InvariantCulture, out var sc) ? sc : 2;
         _window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
         {
+            if (welcome)
+            {
+                _welcome = new WelcomeWindow(Theme.Create(_settings.Theme, acrylic: false), _hotkey.DisplayText) { ShowActivated = false };
+                if (render != null)
+                {
+                    _welcome.WindowStartupLocation = WindowStartupLocation.Manual;
+                    _welcome.Left = _welcome.Top = -30000;
+                    _welcome.StartupBox.IsChecked = true; // the Store build starts with Windows by default
+                }
+                _welcome.Show();
+                if (render != null) RenderAndExit(_welcome, render, scale);
+                return;
+            }
             if (preview != null)
             {
+                if (Arg("--display-root") is { } shownRoot) _window.RootDisplayOverride = shownRoot;
                 var filter = Enum.TryParse<Search.Filter>(Arg("--filter"), true, out var f) ? f : Search.Filter.All;
-                _window.ShowPreview(preview, query, filter);
+                _window.ShowPreview(preview, query, filter, offscreen: render != null);
+                if (render != null)
+                {
+                    RenderAndExit(_window, render, scale);
+                    return;
+                }
                 if (int.TryParse(Arg("--down"), out int down))
                     _window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,
                         () => _window.Dispatcher.InvokeAsync(async () => { await Task.Delay(800); _window.PreviewMove(down); }));
@@ -185,6 +228,37 @@ internal sealed class AppHost : IDisposable
             _window.Open(IntPtr.Zero, null, show);
             if (query != null) _window.SetQuery(query);
         });
+    }
+
+    /// <summary>Screenshot helper: waits for the window to settle, renders its content at <paramref name="scale"/>x, exits.</summary>
+    private static async void RenderAndExit(Window window, string path, double scale)
+    {
+        await Task.Delay(1500); // index + search + layout
+        try
+        {
+            var root = (FrameworkElement)window.Content;
+            var m = root.Margin; // the content's own padding is part of the window
+            double w = root.ActualWidth + m.Left + m.Right, h = root.ActualHeight + m.Top + m.Bottom;
+            var visual = new System.Windows.Media.DrawingVisual();
+            using (var dc = visual.RenderOpen())
+            {
+                dc.DrawRectangle(window.Background, null, new Rect(0, 0, w, h));
+                dc.DrawRectangle(new System.Windows.Media.VisualBrush(root), null,
+                    new Rect(m.Left, m.Top, root.ActualWidth, root.ActualHeight));
+            }
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                (int)Math.Ceiling(w * scale), (int)Math.Ceiling(h * scale), 96 * scale, 96 * scale,
+                System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(visual);
+            var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+            using var file = File.Create(path);
+            png.Save(file);
+        }
+        finally
+        {
+            Application.Current.Shutdown();
+        }
     }
 
     public void Dispose()

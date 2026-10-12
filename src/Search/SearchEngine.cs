@@ -1,9 +1,9 @@
 using System.Buffers;
 using System.Diagnostics;
-using ExplorerFzf.Fzf;
-using ExplorerFzf.Indexing;
+using FuzzyExplore.Fzf;
+using FuzzyExplore.Indexing;
 
-namespace ExplorerFzf.Search;
+namespace FuzzyExplore.Search;
 
 internal enum Filter { All, Files, Folders }
 
@@ -60,7 +60,7 @@ internal sealed class SearchEngine : IDisposable
 
     public SearchEngine()
     {
-        _thread = new Thread(Loop) { IsBackground = true, Name = "ExplorerFzf search" };
+        _thread = new Thread(Loop) { IsBackground = true, Name = "FuzzyExplore search" };
         _thread.Start();
     }
 
