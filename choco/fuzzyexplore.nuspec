@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Template: build-choco.ps1 fills in the __TOKENS__ and writes the package to dist\choco\fuzzyexplore.
+  Elements whose optional token has no value are left out.
+-->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>fuzzyexplore</id>
+    <version>__VERSION__</version>
+    <packageSourceUrl>__PACKAGE_SOURCE_URL__</packageSourceUrl>
+    <owners>__OWNERS__</owners>
+    <title>FuzzyExplore</title>
+    <authors>__AUTHOR__</authors>
+    <projectUrl>__PROJECT_URL__</projectUrl>
+    <iconUrl>__ICON_URL__</iconUrl>
+    <copyright>Copyright (c) __YEAR__ __AUTHOR__</copyright>
+    <licenseUrl>__LICENSE_URL__</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>__SOURCE_URL__</projectSourceUrl>
+    <bugTrackerUrl>__SUPPORT_URL__</bugTrackerUrl>
+    <releaseNotes>__RELEASE_NOTES__</releaseNotes>
+    <tags>fuzzyexplore file-explorer file-search fuzzy-finder fuzzy-search quick-open productivity freeware</tags>
+    <summary>Fuzzy finder for File Explorer: press Ctrl+P in any Explorer window to find a file or folder and jump to it.</summary>
+    <description><![CDATA[FuzzyExplore brings fast, fuzzy file search to File Explorer.
+
+Open any File Explorer window and press **Ctrl+P**. A search box appears over the window, already scoped to the folder you are in. Type a few letters of a file or folder name and the best matches appear as you type. Press **Enter** to jump to a folder in the same Explorer tab, or to open a file with its default app.
+
+## Features
+
+- Fuzzy matching and ranking like the fzf command-line tool: `ordctl` finds `OrdersController.cs`
+- fzf search syntax: `'exact`, `^prefix`, `suffix$`, `!exclude`, `a | b`
+- **Ctrl+Enter** shows the item selected in its folder, **Ctrl+C** copies its path, **Tab** shows only files or folders, **Alt+Up** searches the parent folder
+- The hotkey is only active while File Explorer has focus, so other apps keep their own Ctrl+P
+- Runs in the tray and starts with Windows
+- Works offline and sends nothing anywhere
+
+## Package notes
+
+- FuzzyExplore installs **per user** (in `%LOCALAPPDATA%\Programs\FuzzyExplore`) for the account that runs `choco`. It doesn't need administrator rights itself.
+- Silent installs don't start the app: start it from the Start menu once, or sign out and in. Upgrades restart it if it was running. Your settings are kept on upgrade and uninstall.
+- Requires the .NET 10 Desktop Runtime (installed as a dependency).
+
+## Package parameters
+
+- `/NoStartup` - don't start FuzzyExplore automatically when you sign in.
+
+Example: `choco install fuzzyexplore --params "'/NoStartup'"`
+]]></description>
+    <dependencies>
+      <dependency id="dotnet-10.0-desktopruntime" version="10.0.0" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

@@ -4,7 +4,24 @@ Fuzzy finder for Windows File Explorer, in the style of fzf. Press **Ctrl+P** in
 
 No terminal and no copy-pasting paths. (Version 1.0 was called ExplorerFzf; the setup removes that version and keeps its settings.)
 
-There are three ways to ship it: the **Microsoft Store** package (MSIX), **winget** (both below), and a **setup.exe** for direct installs.
+## Distribution
+
+| Channel | Users get | Build | Submission checklist |
+| --- | --- | --- | --- |
+| Microsoft Store | MSIX package (includes .NET) | `build-msix.ps1` | [store/listing.md](store/listing.md) |
+| winget | `FuzzyExplore-Setup.exe` | `build-winget.ps1` | [winget/README.md](winget/README.md) |
+| Chocolatey | `FuzzyExplore-Setup.exe` | `build-choco.ps1` | [choco/README.md](choco/README.md) |
+| Scoop | `FuzzyExplore.exe` (portable) | `build-scoop.ps1` | [scoop/README.md](scoop/README.md) |
+| Direct download | `FuzzyExplore-Setup.exe` | `build.ps1` | |
+
+To release a version:
+
+1. Bump `<Version>` in `Directory.Build.props`.
+2. Run `.\build.ps1` (and `.\build-msix.ps1 …` for the Store).
+3. Create a GitHub release `v<version>` with both `dist\FuzzyExplore-Setup.exe` and `dist\FuzzyExplore.exe`.
+4. Run `build-winget.ps1`, `build-choco.ps1` and `build-scoop.ps1` with `-GitHubRepo <owner>/<repo> -VerifyDownload`, then submit each one as its checklist describes.
+
+Every manifest carries the SHA256 of the exact files you built, so upload those files and never replace them.
 
 ## Install with the setup
 
@@ -70,6 +87,36 @@ parameters it makes a draft with a placeholder URL, only good for validating.
 - It installs the .NET 10 Desktop Runtime first if it's missing.
 
 [`winget/README.md`](winget/README.md) has the full submission checklist (hosting, testing, the pull request, updates).
+
+## Chocolatey
+
+```powershell
+.\build-choco.ps1 -GitHubRepo <owner>/<repo> -Owners <chocolatey user name> -LicenseUrl <url> -VerifyDownload
+```
+
+This generates the package from [`choco/`](choco/) into `dist\choco\fuzzyexplore\`, checks it against the community
+repository's required rules, and packs `dist\fuzzyexplore.<version>.nupkg` when Chocolatey is installed.
+
+- The package downloads the setup from your release, checks its SHA256 and runs `--silent --no-launch`.
+- `/NoStartup` adds `--no-startup`.
+- The .NET 10 Desktop Runtime is a dependency.
+- The community repository requires a license URL, so add a license first.
+
+Full steps are in [`choco/README.md`](choco/README.md).
+
+## Scoop
+
+```powershell
+.\build-scoop.ps1 -GitHubRepo <owner>/<repo> -VerifyDownload
+```
+
+This writes `dist\scoop\bucket\fuzzyexplore.json` for the portable `FuzzyExplore.exe`. The manifest:
+
+- creates a Start menu shortcut
+- leaves "Start with Windows" to the user, and removes that entry on uninstall
+- lets a bucket's update bot pick up new GitHub releases by itself
+
+Publish it in your own bucket first; Scoop Extras later. See [`scoop/README.md`](scoop/README.md).
 
 ## Keys
 
@@ -147,6 +194,8 @@ installer/        FuzzyExplore-Setup.exe (embeds dist\FuzzyExplore.exe)
 msix/             AppxManifest.xml template + generated package logos
 store/            Store listing, privacy policy, screenshots, listing art
 winget/           winget manifest templates + submission checklist
+choco/            Chocolatey package templates (nuspec, install/uninstall scripts) + checklist
+scoop/            Scoop manifest template + checklist
 tools/            asset and screenshot generators
 Directory.Build.props   shared version number
 THIRD-PARTY-NOTICES.txt fzf's MIT license (also shown in the app)

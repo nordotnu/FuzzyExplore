@@ -1,0 +1,47 @@
+{
+    "version": "__VERSION__",
+    "description": "Fuzzy finder for File Explorer: press Ctrl+P in any Explorer window to find a file or folder and jump to it.",
+    "homepage": "__HOMEPAGE__",
+    "license": __LICENSE__,
+    "notes": [
+        "FuzzyExplore runs in the system tray. Start it from the Start menu (Scoop Apps), then press Ctrl+P in any File Explorer window.",
+        "To start it at sign-in, tick 'Start with Windows' in its welcome window or tray menu.",
+        "It needs the .NET 10 Desktop Runtime: 'scoop install extras/windowsdesktop-runtime' (admin) or 'winget install Microsoft.DotNet.DesktopRuntime.10'.",
+        "Settings are kept in %APPDATA%\\FuzzyExplore. Exit FuzzyExplore from its tray icon before 'scoop update'."
+    ],
+    "suggest": {
+        ".NET 10 Desktop Runtime": "extras/windowsdesktop-runtime"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "__EXE_URL__",
+            "hash": "__SHA256__"
+        }
+    },
+    "shortcuts": [
+        [
+            "FuzzyExplore.exe",
+            "FuzzyExplore"
+        ]
+    ],
+    "uninstaller": {
+        "script": [
+            "# On uninstall (not on update), remove the 'Start with Windows' entry if it points into this app's folder.",
+            "if ($cmd -eq 'uninstall') {",
+            "    $run = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'",
+            "    $value = (Get-ItemProperty $run -ErrorAction SilentlyContinue).FuzzyExplore",
+            "    if ($value -and $value -like \"*$(Split-Path $dir)*\") { Remove-ItemProperty $run -Name FuzzyExplore }",
+            "}"
+        ]
+    },
+    "checkver": {
+        "github": "__GITHUB_URL__"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "__GITHUB_URL__/releases/download/v$version/FuzzyExplore.exe"
+            }
+        }
+    }
+}

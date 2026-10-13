@@ -66,19 +66,47 @@ internal static class Installation
     /// <summary>True if FuzzyExplore (or the ExplorerFzf 1.0 it replaces) is running for this user.</summary>
     public static bool IsRunning()
     {
-        int self = Environment.ProcessId;
         foreach (var name in new[] { Path.GetFileNameWithoutExtension(ExeName), LegacyName })
         {
-            var processes = Process.GetProcessesByName(name);
-            bool any = processes.Any(p => p.Id != self);
+            var processes = SessionProcesses(name);
+            bool any = processes.Count > 0;
             foreach (var p in processes) p.Dispose();
             if (any) return true;
         }
         return false;
     }
 
-    public static void Launch() =>
-        Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true, WorkingDirectory = InstallDir });
+    /// <summary>
+    /// Starts the installed app as the signed-in user. When setup runs elevated (Chocolatey, "Run as administrator"),
+    /// starting it directly would make the tray app elevated too, and an elevated app can't drive the non-elevated
+    /// File Explorer. Explorer launches it with the user's normal token instead.
+    /// </summary>
+    public static void Launch()
+    {
+        if (IsElevated())
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{InstalledExe}\"") { UseShellExecute = false });
+        else
+            Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true, WorkingDirectory = InstallDir });
+    }
+
+    private static bool IsElevated()
+    {
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        return new System.Security.Principal.WindowsPrincipal(identity).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+    }
+
+    /// <summary>Processes with this name in the current Windows session, excluding this one (never another user's).</summary>
+    private static List<Process> SessionProcesses(string name)
+    {
+        int self = Environment.ProcessId, session = Process.GetCurrentProcess().SessionId;
+        var result = new List<Process>();
+        foreach (var p in Process.GetProcessesByName(name))
+        {
+            if (p.Id != self && p.SessionId == session) result.Add(p);
+            else p.Dispose();
+        }
+        return result;
+    }
 
     public static void SetStartWithWindows(bool enabled)
     {
@@ -137,8 +165,8 @@ internal static class Installation
     /// <summary>Stops and removes an ExplorerFzf 1.0 install (process, startup entry, shortcut, uninstall entry, files).</summary>
     private static void RemoveLegacyInstall()
     {
-        var running = Process.GetProcessesByName(LegacyName);
-        if (running.Length > 0)
+        var running = SessionProcesses(LegacyName);
+        if (running.Count > 0)
         {
             if (EventWaitHandle.TryOpenExisting($@"Local\{LegacyName}.Exit", out var exit))
             {
@@ -170,8 +198,7 @@ internal static class Installation
     /// <summary>Asks a running FuzzyExplore to exit (named event), then force-closes anything left.</summary>
     public static void StopRunningInstances()
     {
-        int self = Environment.ProcessId;
-        var others = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(ExeName)).Where(p => p.Id != self).ToList();
+        var others = SessionProcesses(Path.GetFileNameWithoutExtension(ExeName));
         if (others.Count == 0) return;
 
         if (EventWaitHandle.TryOpenExisting(ExitEventName, out var exit))
