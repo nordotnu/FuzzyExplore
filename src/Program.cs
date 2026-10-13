@@ -111,7 +111,9 @@ internal static class DevCommands
                 File.WriteAllText(args[1], Diagnostics(args.Length > 2 ? args[2] : null));
                 return true;
             case "--navtest" when args.Length >= 3:
-                File.WriteAllText(Path.Combine(Path.GetTempPath(), "efzf", "nav.txt"), NavTest(args[1], args[2], args.Length > 3 ? args[3] : null));
+                string navOut = Path.Combine(Path.GetTempPath(), "efzf", "nav.txt");
+                Directory.CreateDirectory(Path.GetDirectoryName(navOut)!);
+                File.WriteAllText(navOut, NavTest(args[1], args[2], args.Length > 3 ? args[3] : null));
                 return true;
             case "--micro" when args.Length >= 4:
                 File.WriteAllText(args[2], Micro(args[1], args[3]));
