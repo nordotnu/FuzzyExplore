@@ -63,6 +63,20 @@ internal static class Installation
         SetStartWithWindows(startWithWindows);
     }
 
+    /// <summary>True if FuzzyExplore (or the ExplorerFzf 1.0 it replaces) is running for this user.</summary>
+    public static bool IsRunning()
+    {
+        int self = Environment.ProcessId;
+        foreach (var name in new[] { Path.GetFileNameWithoutExtension(ExeName), LegacyName })
+        {
+            var processes = Process.GetProcessesByName(name);
+            bool any = processes.Any(p => p.Id != self);
+            foreach (var p in processes) p.Dispose();
+            if (any) return true;
+        }
+        return false;
+    }
+
     public static void Launch() =>
         Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true, WorkingDirectory = InstallDir });
 

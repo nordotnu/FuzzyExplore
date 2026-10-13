@@ -9,7 +9,9 @@ internal static class Program
     /// FuzzyExplore-Setup.exe                 interactive setup
     /// FuzzyExplore-Setup.exe --silent        install with defaults (start with Windows, launch)
     ///                       --no-startup    don't add to startup (with --silent)
-    ///                       --no-launch     don't start the app afterwards (with --silent)
+    ///                       --no-launch     don't start the app afterwards (with --silent), unless it was
+    ///                                       running before: an update restarts it (used by winget)
+    /// Exit code 0 = installed, 1 = failed.
     /// </summary>
     [STAThread]
     private static int Main(string[] args)
@@ -42,7 +44,9 @@ internal static class Setup
     {
         using var exe = typeof(Setup).Assembly.GetManifestResourceStream(Installation.ExeName)
                         ?? throw new InvalidOperationException("This setup file is damaged (the app is missing). Download or build it again.");
+        // An update closes the running copy; bring it back afterwards so upgrading never leaves the user without it.
+        bool wasRunning = Installation.IsRunning();
         Installation.Install(exe, startWithWindows);
-        if (launch) Installation.Launch();
+        if (launch || wasRunning) Installation.Launch();
     }
 }

@@ -4,7 +4,7 @@ Fuzzy finder for Windows File Explorer, in the style of fzf. Press **Ctrl+P** in
 
 No terminal and no copy-pasting paths. (Version 1.0 was called ExplorerFzf; the setup removes that version and keeps its settings.)
 
-There are two ways to ship it: the **Microsoft Store** package (MSIX, see below) and a **setup.exe** for direct installs.
+There are three ways to ship it: the **Microsoft Store** package (MSIX), **winget** (both below), and a **setup.exe** for direct installs.
 
 ## Install with the setup
 
@@ -22,7 +22,7 @@ The setup:
 
 Running a newer setup updates in place: it closes the running copy, replaces it and keeps your settings. Uninstalling also keeps your settings in `%APPDATA%\FuzzyExplore`. The first launch shows a welcome window; launching it again while it runs (for example from Start) shows that window again.
 
-Silent options: `FuzzyExplore-Setup.exe --silent [--no-startup] [--no-launch]`. To uninstall from a script: `"%LOCALAPPDATA%\Programs\FuzzyExplore\FuzzyExplore.exe" --uninstall --quiet`.
+Silent options: `FuzzyExplore-Setup.exe --silent [--no-startup] [--no-launch]`. With `--no-launch`, an update still restarts the app if it was running. To uninstall from a script: `"%LOCALAPPDATA%\Programs\FuzzyExplore\FuzzyExplore.exe" --uninstall --quiet`.
 
 `dist\FuzzyExplore.exe` also works on its own without installing; it lives in the tray. Both executables need the .NET 10 Desktop Runtime. You can toggle **Start with Windows** at any time from the tray icon's menu.
 
@@ -55,6 +55,21 @@ In the Store build, the app behaves a little differently:
 - `fuzzyexplore` can be started from Run or a terminal.
 
 Images are generated from code: `tools\make-assets.ps1` draws the icon, all package logo sizes and the Store art. `tools\make-screenshots.ps1` renders the screenshots from a made-up demo project (run `build.ps1` first).
+
+## winget
+
+```powershell
+.\build-winget.ps1 -GitHubRepo <owner>/<repo> -PrivacyUrl <url> -VerifyDownload
+```
+
+This generates and validates the winget manifests for `FuzzyExplore-Setup.exe` in winget-pkgs' layout
+(`dist\winget\manifests\n\NourMazoukh\FuzzyExplore\<version>\`), from the templates in [`winget/`](winget/). Without
+parameters it makes a draft with a placeholder URL, only good for validating.
+
+- winget installs silently with `--silent --no-launch`, and `winget upgrade` restarts the app if it was running.
+- It installs the .NET 10 Desktop Runtime first if it's missing.
+
+[`winget/README.md`](winget/README.md) has the full submission checklist (hosting, testing, the pull request, updates).
 
 ## Keys
 
@@ -131,6 +146,7 @@ src/UI/           search window (WPF) + custom-drawn results list, welcome windo
 installer/        FuzzyExplore-Setup.exe (embeds dist\FuzzyExplore.exe)
 msix/             AppxManifest.xml template + generated package logos
 store/            Store listing, privacy policy, screenshots, listing art
+winget/           winget manifest templates + submission checklist
 tools/            asset and screenshot generators
 Directory.Build.props   shared version number
 THIRD-PARTY-NOTICES.txt fzf's MIT license (also shown in the app)

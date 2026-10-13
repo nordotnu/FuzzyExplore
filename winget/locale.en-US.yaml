@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Template: build-winget.ps1 fills in the __TOKENS__ and writes the real manifest set to dist\winget.
+# Lines whose optional token (URLs, license URL) has no value are left out.
+
+PackageIdentifier: __ID__
+PackageVersion: __VERSION__
+PackageLocale: en-US
+Publisher: __PUBLISHER__
+PublisherUrl: __PUBLISHER_URL__
+PublisherSupportUrl: __SUPPORT_URL__
+PrivacyUrl: __PRIVACY_URL__
+Author: __PUBLISHER__
+PackageName: FuzzyExplore
+PackageUrl: __PACKAGE_URL__
+License: __LICENSE__
+LicenseUrl: __LICENSE_URL__
+Copyright: Copyright (c) __YEAR__ __PUBLISHER__
+ShortDescription: "Fuzzy finder for File Explorer: press Ctrl+P in any Explorer window to find a file or folder and jump to it."
+Description: |-
+  FuzzyExplore brings fast, fuzzy file search to File Explorer.
+
+  Open any File Explorer window and press Ctrl+P. A search box appears over the window, already scoped to the folder
+  you are in. Type a few letters of a file or folder name and the best matches appear as you type. Press Enter to jump
+  to a folder in the same Explorer tab, or to open a file with its default app. Ctrl+Enter shows the item selected in
+  its folder, Ctrl+C copies its path, Tab shows only files or only folders, and Alt+Up searches the parent folder.
+
+  Matching and ranking work like the fzf command-line tool ("ordctl" finds OrdersController.cs), including fzf's
+  search syntax: 'exact, ^prefix, suffix$, !exclude and a | b.
+
+  The hotkey is only active while File Explorer has focus, so other apps keep their own Ctrl+P. FuzzyExplore runs in
+  the tray, starts with Windows, works offline and sends nothing anywhere.
+Moniker: fuzzyexplore
+Tags:
+- file-explorer
+- file-manager
+- file-search
+- fuzzy-finder
+- fuzzy-search
+- productivity
+- quick-open
+- search
+ReleaseNotes: __RELEASE_NOTES__
+ReleaseNotesUrl: __RELEASE_NOTES_URL__
+InstallationNotes: FuzzyExplore runs in the system tray and starts with Windows. Start it once from the Start menu, then press Ctrl+P in any File Explorer window.
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
