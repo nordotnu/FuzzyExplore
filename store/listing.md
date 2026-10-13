@@ -12,7 +12,7 @@ Everything Partner Center asks for, ready to paste. Items in **[brackets]** are 
    - `Package/Properties/PublisherDisplayName`
 4. Build the package with those values:
    ```powershell
-   .\build-msix.ps1 -IdentityName "<Package/Identity/Name>" -Publisher "<Package/Identity/Publisher>" -PublisherDisplayName "<PublisherDisplayName>"
+   .\build-msix.ps1 -IdentityName "NOR.NU.FuzzyExplore" -Publisher "CN=9D75C9D1-7585-4C05-8C7A-800E8A846308" -PublisherDisplayName "NOR.NU"
    ```
    This writes `dist\FuzzyExplore_1.0.0.0_x64.msix`. Upload it under **Packages**. Leave it unsigned; the Store signs it.
 5. Host [privacy-policy.html](privacy-policy.html) anywhere public (GitHub Pages, your website) and use that URL below.
