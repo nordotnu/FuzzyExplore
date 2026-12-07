@@ -14,45 +14,23 @@ their own Ctrl+P. It runs in the tray, works offline and sends nothing anywhere.
 
 ## Install
 
-Requires Windows 10 (1809) or later, x64.
-
-### winget
-
-```powershell
-winget install NourMazoukh.FuzzyExplore
-```
-
-winget installs the .NET 10 Desktop Runtime first if it's missing. Update with `winget upgrade NourMazoukh.FuzzyExplore`
-and remove with `winget uninstall NourMazoukh.FuzzyExplore`.
-
-### Microsoft Store
+FuzzyExplore is available from the Microsoft Store (Windows 10 version 1809 or later, x64):
 
 [![Get it from Microsoft](https://get.microsoft.com/images/en-us%20dark.svg)](https://apps.microsoft.com/detail/9pntdm705fdf?mode=direct)
 
-Or from a terminal:
+Or install the Store version from a terminal with winget:
 
 ```powershell
 winget install FuzzyExplore --source msstore
 ```
 
-The Store version includes .NET and updates automatically.
-
-Pick one of the two: both start with Windows, and only one copy runs at a time.
-
-### Manual download
-
-From the [latest release](https://github.com/nordotnu/FuzzyExplore/releases/latest):
-
-- `FuzzyExplore-Setup.exe`: per-user install, no admin rights. Adds a Start menu entry, starts with Windows
-  (optional) and appears in **Settings → Apps → Installed apps** for uninstalling.
-- `FuzzyExplore.exe`: portable, no install. Settings go to `%APPDATA%\FuzzyExplore`.
-
-Both need the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+The Store version includes .NET and updates automatically. To build it yourself instead, see
+[Building from source](#building-from-source).
 
 ### After installing
 
-Start FuzzyExplore once from the Start menu (winget installs it without launching it), then press **Ctrl+P** in any
-File Explorer window. The tray icon's menu has **Start with Windows**, **Edit settings…** and **Exit**.
+Start FuzzyExplore once from the Start menu, then press **Ctrl+P** in any File Explorer window. It starts with
+Windows from then on. The tray icon's menu has **Start with Windows**, **Edit settings…** and **Exit**.
 
 ## Keys
 
