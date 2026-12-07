@@ -76,5 +76,5 @@ publisher = `Publisher`, key name = `ProductCode`.
   combination antivirus heuristics sometimes flag in the validation pipeline. Signing it once you have a certificate
   reduces that, and makes Windows show your name as the publisher.
 - **Store and winget together:** when the Microsoft Store listing is live, winget can also install the Store version
-  (`winget install FuzzyExplore --source msstore`) with no extra work. That's a separate entry from this one. Users
+  (`winget install 9PNTDM705FDF --source msstore`) with no extra work. That's a separate entry from this one. Users
   should pick one: both start at sign-in, and only one stays running.

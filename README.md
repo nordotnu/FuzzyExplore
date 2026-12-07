@@ -23,10 +23,10 @@ and remove with `winget uninstall NourMazoukh.FuzzyExplore`.
 
 ### Microsoft Store
 
-Get it from the [Microsoft Store](https://apps.microsoft.com/search?query=FuzzyExplore), or from a terminal:
+Get it from the [Microsoft Store](https://apps.microsoft.com/detail/9pntdm705fdf), or from a terminal:
 
 ```powershell
-winget install FuzzyExplore --source msstore
+winget install 9PNTDM705FDF --source msstore
 ```
 
 The Store version includes .NET and updates automatically.
