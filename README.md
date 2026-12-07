@@ -6,6 +6,10 @@ Explorer window, type a few letters, then press **Enter**: the current tab jumps
 No terminal and no copy-pasting paths. The hotkey is only active while File Explorer has focus, so other apps keep
 their own Ctrl+P. It runs in the tray, works offline and sends nothing anywhere.
 
+<a href="https://apps.microsoft.com/detail/9pntdm705fdf?mode=direct">
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft"/>
+</a>
+
 ![Searching a project folder](store/screenshots/1-search.png)
 
 ## Install
@@ -23,10 +27,12 @@ and remove with `winget uninstall NourMazoukh.FuzzyExplore`.
 
 ### Microsoft Store
 
-Get it from the [Microsoft Store](https://apps.microsoft.com/detail/9pntdm705fdf), or from a terminal:
+[![Get it from Microsoft](https://get.microsoft.com/images/en-us%20dark.svg)](https://apps.microsoft.com/detail/9pntdm705fdf?mode=direct)
+
+Or from a terminal:
 
 ```powershell
-winget install 9PNTDM705FDF --source msstore
+winget install FuzzyExplore --source msstore
 ```
 
 The Store version includes .NET and updates automatically.
