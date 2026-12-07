@@ -1,122 +1,52 @@
 # FuzzyExplore
 
-Fuzzy finder for Windows File Explorer, in the style of fzf. Press **Ctrl+P** in any Explorer window, type, then press **Enter**. The current tab jumps to the folder or the file opens.
+Fuzzy finder for Windows File Explorer, in the style of [fzf](https://github.com/junegunn/fzf). Press **Ctrl+P** in any
+Explorer window, type a few letters, then press **Enter**: the current tab jumps to the folder, or the file opens.
 
-No terminal and no copy-pasting paths. (Version 1.0 was called ExplorerFzf; the setup removes that version and keeps its settings.)
+No terminal and no copy-pasting paths. The hotkey is only active while File Explorer has focus, so other apps keep
+their own Ctrl+P. It runs in the tray, works offline and sends nothing anywhere.
 
-## Distribution
+![Searching a project folder](store/screenshots/1-search.png)
 
-| Channel | Users get | Build | Submission checklist |
-| --- | --- | --- | --- |
-| Microsoft Store | MSIX package (includes .NET) | `build-msix.ps1` | [store/listing.md](store/listing.md) |
-| winget | `FuzzyExplore-Setup.exe` | `build-winget.ps1` | [winget/README.md](winget/README.md) |
-| Chocolatey | `FuzzyExplore-Setup.exe` | `build-choco.ps1` | [choco/README.md](choco/README.md) |
-| Scoop | `FuzzyExplore.exe` (portable) | `build-scoop.ps1` | [scoop/README.md](scoop/README.md) |
-| Direct download | `FuzzyExplore-Setup.exe` | `build.ps1` | |
+## Install
 
-To release a version:
+Requires Windows 10 (1809) or later, x64.
 
-1. Bump `<Version>` in `Directory.Build.props`.
-2. Run `.\build.ps1` (and `.\build-msix.ps1 …` for the Store).
-3. Create a GitHub release `v<version>` with both `dist\FuzzyExplore-Setup.exe` and `dist\FuzzyExplore.exe`.
-4. Run `build-winget.ps1`, `build-choco.ps1` and `build-scoop.ps1` with `-GitHubRepo <owner>/<repo> -VerifyDownload`, then submit each one as its checklist describes.
-
-Every manifest carries the SHA256 of the exact files you built, so upload those files and never replace them.
-
-## Install with the setup
+### winget
 
 ```powershell
-.\build.ps1                    # -> dist\FuzzyExplore-Setup.exe and dist\FuzzyExplore.exe
-.\dist\FuzzyExplore-Setup.exe   # per-user install, no admin rights
+winget install NourMazoukh.FuzzyExplore
 ```
 
-The setup:
+winget installs the .NET 10 Desktop Runtime first if it's missing. Update with `winget upgrade NourMazoukh.FuzzyExplore`
+and remove with `winget uninstall NourMazoukh.FuzzyExplore`.
 
-- installs to `%LOCALAPPDATA%\Programs\FuzzyExplore`
-- adds a Start menu entry
-- starts with Windows (checkbox, on by default)
-- adds an entry in **Settings → Apps → Installed apps** so you can uninstall it
+### Microsoft Store
 
-Running a newer setup updates in place: it closes the running copy, replaces it and keeps your settings. Uninstalling also keeps your settings in `%APPDATA%\FuzzyExplore`. The first launch shows a welcome window; launching it again while it runs (for example from Start) shows that window again.
-
-Silent options: `FuzzyExplore-Setup.exe --silent [--no-startup] [--no-launch]`. With `--no-launch`, an update still restarts the app if it was running. To uninstall from a script: `"%LOCALAPPDATA%\Programs\FuzzyExplore\FuzzyExplore.exe" --uninstall --quiet`.
-
-`dist\FuzzyExplore.exe` also works on its own without installing; it lives in the tray. Both executables need the .NET 10 Desktop Runtime. You can toggle **Start with Windows** at any time from the tray icon's menu.
-
-To release a new version, bump `<Version>` in `Directory.Build.props` and run `build.ps1` (and `build-msix.ps1` for the Store).
-
-## Microsoft Store package
+Get it from the [Microsoft Store](https://apps.microsoft.com/search?query=FuzzyExplore), or from a terminal:
 
 ```powershell
-.uild-msix.ps1 -IdentityName "<from Partner Center>" -Publisher "CN=<from Partner Center>" -PublisherDisplayName "<from Partner Center>"
+winget install FuzzyExplore --source msstore
 ```
 
-This builds `dist\FuzzyExplore_<version>_x64.msix` (about 60 MB, since it includes the .NET runtime). It's unsigned; the Store signs it.
+The Store version includes .NET and updates automatically.
 
-- The three identity values are on Partner Center's **Product identity** page, after you reserve the name FuzzyExplore.
-- Without parameters you get a local test build. `-Register` installs it for the current user (needs Windows Developer Mode); remove it with `Get-AppxPackage FuzzyExplore.Dev | Remove-AppxPackage`.
-- Needs the Windows 10/11 SDK (`makeappx.exe`, `makepri.exe`).
+Pick one of the two: both start with Windows, and only one copy runs at a time.
 
-Everything else for the submission is in [`store/`](store/):
+### Manual download
 
-- [`store/listing.md`](store/listing.md): the description, features, search terms, age-rating answers, notes for the certification testers and a step-by-step checklist
-- [`store/privacy-policy.html`](store/privacy-policy.html): the privacy policy to host
-- `store/screenshots/`: four 1920×1080 screenshots
-- `store/logos/`: box art and a Store logo
+From the [latest release](https://github.com/nordotnu/FuzzyExplore/releases/latest):
 
-In the Store build, the app behaves a little differently:
+- `FuzzyExplore-Setup.exe`: per-user install, no admin rights. Adds a Start menu entry, starts with Windows
+  (optional) and appears in **Settings → Apps → Installed apps** for uninstalling.
+- `FuzzyExplore.exe`: portable, no install. Settings go to `%APPDATA%\FuzzyExplore`.
 
-- Start with Windows uses the package's startup task, so it also appears in Settings → Apps → Startup.
-- Settings live in the package's data folder; tray → Edit settings… opens the right file.
-- Windows installs, updates and uninstalls it, so `--uninstall` does nothing.
-- `fuzzyexplore` can be started from Run or a terminal.
+Both need the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
-Images are generated from code: `tools\make-assets.ps1` draws the icon, all package logo sizes and the Store art. `tools\make-screenshots.ps1` renders the screenshots from a made-up demo project (run `build.ps1` first).
+### After installing
 
-## winget
-
-```powershell
-.\build-winget.ps1 -GitHubRepo <owner>/<repo> -PrivacyUrl <url> -VerifyDownload
-```
-
-This generates and validates the winget manifests for `FuzzyExplore-Setup.exe` in winget-pkgs' layout
-(`dist\winget\manifests\n\NourMazoukh\FuzzyExplore\<version>\`), from the templates in [`winget/`](winget/). Without
-parameters it makes a draft with a placeholder URL, only good for validating.
-
-- winget installs silently with `--silent --no-launch`, and `winget upgrade` restarts the app if it was running.
-- It installs the .NET 10 Desktop Runtime first if it's missing.
-
-[`winget/README.md`](winget/README.md) has the full submission checklist (hosting, testing, the pull request, updates).
-
-## Chocolatey
-
-```powershell
-.\build-choco.ps1 -GitHubRepo <owner>/<repo> -Owners <chocolatey user name> -LicenseUrl <url> -VerifyDownload
-```
-
-This generates the package from [`choco/`](choco/) into `dist\choco\fuzzyexplore\`, checks it against the community
-repository's required rules, and packs `dist\fuzzyexplore.<version>.nupkg` when Chocolatey is installed.
-
-- The package downloads the setup from your release, checks its SHA256 and runs `--silent --no-launch`.
-- `/NoStartup` adds `--no-startup`.
-- The .NET 10 Desktop Runtime is a dependency.
-- The community repository requires a license URL, so add a license first.
-
-Full steps are in [`choco/README.md`](choco/README.md).
-
-## Scoop
-
-```powershell
-.\build-scoop.ps1 -GitHubRepo <owner>/<repo> -VerifyDownload
-```
-
-This writes `dist\scoop\bucket\fuzzyexplore.json` for the portable `FuzzyExplore.exe`. The manifest:
-
-- creates a Start menu shortcut
-- leaves "Start with Windows" to the user, and removes that entry on uninstall
-- lets a bucket's update bot pick up new GitHub releases by itself
-
-Publish it in your own bucket first; Scoop Extras later. See [`scoop/README.md`](scoop/README.md).
+Start FuzzyExplore once from the Start menu (winget installs it without launching it), then press **Ctrl+P** in any
+File Explorer window. The tray icon's menu has **Start with Windows**, **Edit settings…** and **Exit**.
 
 ## Keys
 
@@ -175,7 +105,7 @@ Errors are written to `error.log` in the same folder.
 
 - **Always resident.** The window is created and rendered once when the app starts, then just shown and hidden, so it appears with no startup cost.
 - **The hotkey exists only while Explorer has focus.** The app listens for focus changes and registers the key only then. Ctrl+P keeps working normally in every other app.
-- **Parallel walker.** Directories are listed on several threads, with names stored in compact shared buffers. Results show up while indexing is still running. On this machine, `C:\Windows` (378k items) indexes in about 2.8 s, about 5.6× faster than `dir /s`.
+- **Parallel walker.** Directories are listed on several threads, with names stored in compact shared buffers. Results show up while indexing is still running. On a test machine, `C:\Windows` (378k items) indexes in about 2.8 s, about 5.6× faster than `dir /s`.
 - **Search** runs on a background thread, and each new keystroke cancels the previous search. Each entry first goes through a 64-bit character check that skips the full scoring for most non-matches. Matching runs on all cores, and the best 500 results are kept in a bounded heap. Typing more characters only re-checks the previous matches.
 - **Recently searched folders stay in memory.** Reopening the same folder shows the cached index immediately and refreshes it in the background.
 - **Custom-drawn result list.** Only the visible rows are drawn, and highlight positions are computed only for those rows.
@@ -202,3 +132,20 @@ THIRD-PARTY-NOTICES.txt fzf's MIT license (also shown in the app)
 ```
 
 Developer commands (no UI): `--diag out.txt [on|off]` reports packaging state (identity, settings folder, startup task) and can switch startup. `--probe out.txt` lists the open Explorer windows and the folder each one shows. `--bench <folder> out.txt [queries…]` reports indexing and search timings. `--rank list.txt <query> out.txt` ranks a list of paths, for comparing with `fzf --filter --scheme=path`.
+
+## Building from source
+
+Needs Windows, the .NET 10 SDK and Windows PowerShell. From the repository root:
+
+```powershell
+dotnet build src\FuzzyExplore.csproj -c Release   # quick compile check
+.\build.ps1                                       # dist\FuzzyExplore.exe + dist\FuzzyExplore-Setup.exe
+```
+
+[RELEASING.md](RELEASING.md) covers the Store package, the winget, Chocolatey and Scoop manifests, and the release
+steps.
+
+## License
+
+[MIT](LICENSE). The matcher is a port of fzf's algorithm (MIT, Junegunn Choi); see
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

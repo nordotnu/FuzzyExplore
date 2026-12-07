@@ -13,13 +13,13 @@
   checkver/autoupdate so a bucket's update bot can update the manifest by itself for new releases.
 
 .EXAMPLE
-  .\build-scoop.ps1 -GitHubRepo nour/FuzzyExplore -VerifyDownload
+  .\build-scoop.ps1 -GitHubRepo nordotnu/FuzzyExplore -VerifyDownload
 #>
 param(
     [string]$GitHubRepo,
     [string]$ExeUrl,
     [string]$Homepage,
-    [string]$License = 'Freeware',
+    [string]$License = 'MIT',
     [string]$LicenseUrl,
     [string]$ExePath,
     [switch]$VerifyDownload
@@ -35,6 +35,7 @@ if ($GitHubRepo) {
     $base = "https://github.com/$GitHubRepo"
     if (-not $ExeUrl) { $ExeUrl = "$base/releases/download/v$version/FuzzyExplore.exe" }
     if (-not $Homepage) { $Homepage = $base }
+    if (-not $LicenseUrl) { $LicenseUrl = "$base/blob/v$version/LICENSE" }
 }
 $draft = -not $ExeUrl
 if ($draft) { $ExeUrl = "https://example.com/FuzzyExplore/v$version/FuzzyExplore.exe" }

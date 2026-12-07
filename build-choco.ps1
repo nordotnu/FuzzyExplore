@@ -20,7 +20,7 @@
   Your chocolatey.org user name (the package maintainer).
 
 .EXAMPLE
-  .\build-choco.ps1 -GitHubRepo nour/FuzzyExplore -Owners nour -LicenseUrl https://github.com/nour/FuzzyExplore/blob/main/LICENSE.txt -VerifyDownload
+  .\build-choco.ps1 -GitHubRepo nordotnu/FuzzyExplore -Owners nordotnu -LicenseUrl https://github.com/nordotnu/FuzzyExplore/blob/main/LICENSE -VerifyDownload
 #>
 param(
     [string]$GitHubRepo,

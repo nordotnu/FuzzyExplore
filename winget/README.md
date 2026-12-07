@@ -12,10 +12,9 @@ winget install fuzzyexplore          # or: winget install NourMazoukh.FuzzyExplo
 
 - **Package identifier:** `NourMazoukh.FuzzyExplore`. The publisher part must match the publisher the setup writes to
   Installed apps (`Installation.Publisher` in `src/Shell/Installation.cs`, currently "Nour Mazoukh").
-- **License:** the manifest says `Freeware` (free to use, source not public). If you open-source it, pass
-  `-License MIT -LicenseUrl <url>` (and keep THIRD-PARTY-NOTICES.txt for fzf).
-- **Where the installer lives:** usually GitHub Releases on a public repository. The repository can hold only the
-  releases if you'd rather keep the source private. Any HTTPS host works if the address includes the version and
+- **License:** MIT ([LICENSE](../LICENSE)). With `-GitHubRepo`, the script links the LICENSE file at the release
+  tag; keep THIRD-PARTY-NOTICES.txt for fzf.
+- **Where the installer lives:** GitHub Releases of this repository. Any HTTPS host works if the address includes the version and
   the file behind it never changes.
 
 ## Release steps

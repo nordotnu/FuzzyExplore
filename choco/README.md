@@ -12,9 +12,8 @@ choco install fuzzyexplore --params "'/NoStartup'"   # don't start with Windows
 
 ## Decide once
 
-- **License URL (required).** The community repository rejects packages without a license link. FuzzyExplore has no
-  license file yet: add one to the repository (for example `LICENSE.txt`, and the script finds it) or pass
-  `-LicenseUrl` to a page with your terms. Choosing the license (freeware terms, MIT, ...) is up to you.
+- **License URL (required).** The community repository rejects packages without a license link. The script links
+  the repository's `LICENSE` (MIT) at the release tag; pass `-LicenseUrl` to override.
 - **Maintainer account.** Create an account at community.chocolatey.org. Your user name goes in `-Owners`, and the API
   key from your account page is used by `choco push`.
 - **Public package source.** Chocolatey asks for a public link to the package's files (`packageSourceUrl`). By

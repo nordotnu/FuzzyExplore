@@ -18,7 +18,7 @@
   Public, version-specific HTTPS URL of the installer (overrides the one derived from -GitHubRepo).
 
 .EXAMPLE
-  .\build-winget.ps1 -GitHubRepo nour/FuzzyExplore -PrivacyUrl https://nour.github.io/FuzzyExplore/privacy-policy.html -VerifyDownload
+  .\build-winget.ps1 -GitHubRepo nordotnu/FuzzyExplore -PrivacyUrl https://nordotnu.github.io/FuzzyExplore/privacy-policy.html -VerifyDownload
 
 .EXAMPLE
   .\build-winget.ps1      # draft with a placeholder URL, just to validate the manifests
@@ -32,7 +32,7 @@ param(
     [string]$PublisherUrl,
     [string]$ReleaseNotesUrl,
     [string]$ReleaseNotes = 'First release.',
-    [string]$License = 'Freeware',
+    [string]$License = 'MIT',
     [string]$LicenseUrl,
     [string]$PackageIdentifier = 'NourMazoukh.FuzzyExplore',
     [string]$InstallerPath,
@@ -55,6 +55,7 @@ if ($GitHubRepo) {
     if (-not $PackageUrl) { $PackageUrl = $base }
     if (-not $SupportUrl) { $SupportUrl = "$base/issues" }
     if (-not $ReleaseNotesUrl) { $ReleaseNotesUrl = "$base/releases/tag/v$version" }
+    if (-not $LicenseUrl) { $LicenseUrl = "$base/blob/v$version/LICENSE" }
 }
 $draft = -not $InstallerUrl
 if ($draft) { $InstallerUrl = "https://example.com/FuzzyExplore/v$version/FuzzyExplore-Setup.exe" }
