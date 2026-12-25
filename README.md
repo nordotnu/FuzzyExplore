@@ -106,10 +106,7 @@ src/Shell/        Explorer COM integration, focus-scoped hotkey, tray icon, shel
 src/UI/           search window (WPF) + custom-drawn results list, welcome window, theme
 installer/        FuzzyExplore-Setup.exe (embeds dist\FuzzyExplore.exe)
 msix/             AppxManifest.xml template + generated package logos
-store/            Store listing, privacy policy, screenshots, listing art
-winget/           winget manifest templates + submission checklist
-choco/            Chocolatey package templates (nuspec, install/uninstall scripts) + checklist
-scoop/            Scoop manifest template + checklist
+store/            privacy policy, screenshots, Store art
 tools/            asset and screenshot generators
 Directory.Build.props   shared version number
 THIRD-PARTY-NOTICES.txt fzf's MIT license (also shown in the app)
@@ -126,8 +123,11 @@ dotnet build src\FuzzyExplore.csproj -c Release   # quick compile check
 .\build.ps1                                       # dist\FuzzyExplore.exe + dist\FuzzyExplore-Setup.exe
 ```
 
-[RELEASING.md](RELEASING.md) covers the Store package, the winget, Chocolatey and Scoop manifests, and the release
-steps.
+`FuzzyExplore.exe` is portable, and `FuzzyExplore-Setup.exe` installs it for the current user without admin rights. Both
+need the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+`.\build-msix.ps1 -Register` builds the packaged (Store) version and installs it locally. It needs the Windows SDK and
+Developer Mode.
 
 ## License
 

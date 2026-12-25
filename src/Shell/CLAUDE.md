@@ -32,9 +32,9 @@ app types. It defines:
 - the removal of a version 1.0 install (`ExplorerFzf`: process, Run value, shortcut, uninstall key, folder)
 
 Process handling is limited to the **current Windows session** (`SessionProcesses`), so an elevated installer never
-touches other users' copies. `Launch()` goes through `explorer.exe` when the setup runs elevated (Chocolatey, "Run as
+touches other users' copies. `Launch()` goes through `explorer.exe` when the setup runs elevated ("Run as
 administrator"): an elevated tray app can't drive the non-elevated File Explorer. A silent setup with `--no-launch`
-still restarts the app if it was running (`IsRunning`), so `winget upgrade` and `choco upgrade` don't leave it closed.
+still restarts the app if it was running (`IsRunning`), so a silent update doesn't leave it closed.
 
 ## Packaged (MSIX) vs not
 

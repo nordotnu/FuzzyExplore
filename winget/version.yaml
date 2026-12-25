@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.12.0.schema.json
-# Template: build-winget.ps1 fills in the __TOKENS__ and writes the real manifest set to dist\winget.
-
-PackageIdentifier: __ID__
-PackageVersion: __VERSION__
-DefaultLocale: en-US
-ManifestType: version
-ManifestVersion: 1.12.0

@@ -16,7 +16,6 @@ All scripts are Windows PowerShell and run from the repo root. Output goes to `d
 ```powershell
 .\build.ps1                        # dist\FuzzyExplore.exe (portable, single-file, ReadyToRun) + dist\FuzzyExplore-Setup.exe
 .\build-msix.ps1 [-Register]       # Store package dist\FuzzyExplore_<ver>_x64.msix; -Register installs it locally (Developer Mode)
-.\build-winget.ps1 | .\build-choco.ps1 | .\build-scoop.ps1   # package manifests; pass -GitHubRepo owner/repo for real ones
 powershell -ExecutionPolicy Bypass -File tools\make-assets.ps1       # regenerate app.ico, MSIX logos, Store art
 powershell -ExecutionPolicy Bypass -File tools\make-screenshots.ps1  # Store screenshots (needs a current build.ps1)
 dotnet build src\FuzzyExplore.csproj -c Release                      # quick compile check
@@ -74,9 +73,9 @@ welcome window) and exits. The installers stop a running copy through `Local\Fuz
    `NavigateAndSelectAsync`. Each falls back to a new `explorer.exe` window if the tab is gone.
 
 **One exe, three install modes.** Behavior branches on `AppPackage.IsPackaged`:
-- **Portable** (`dist\FuzzyExplore.exe`, also what Scoop installs). Settings in `%APPDATA%\FuzzyExplore`; startup through
+- **Portable** (`dist\FuzzyExplore.exe`). Settings in `%APPDATA%\FuzzyExplore`; startup through
   the HKCU Run key.
-- **Setup-installed** (`installer/`, also used by winget and Chocolatey). Per-user install to
+- **Setup-installed** (`installer/`). Per-user install to
   `%LOCALAPPDATA%\Programs\FuzzyExplore`, with an Installed-apps key `FuzzyExplore` and a Run value carrying
   `--autostart` (so sign-in launches stay quiet). `FuzzyExplore.exe --uninstall [--quiet]` is the uninstaller.
 - **MSIX / Store** (`msix/`, `build-msix.ps1`). Startup is the manifest's startup task, controlled through raw WinRT
@@ -85,16 +84,12 @@ welcome window) and exits. The installers stop a running copy through `Local\Fuz
 
 **Single sources of truth that other files depend on:**
 - `Directory.Build.props` `<Version>`: drives the assembly and file versions, the Installed-apps `DisplayVersion`, the
-  MSIX version (`x.y.z.0`) and every package manifest.
-- `Installation.Publisher` (`src/Shell/Installation.cs`): must equal the winget and Chocolatey publisher/author.
-  `build-winget.ps1` and `build-choco.ps1` read it from that file.
+  MSIX version (`x.y.z.0`).
+- `Installation.Publisher` (`src/Shell/Installation.cs`): the publisher shown in Installed apps.
 - `AppPackage.StartupTaskId` must match the `TaskId` in `msix/AppxManifest.xml`.
-- Package manifests carry the SHA256 of the exact `dist\` files. Regenerate them after every build that will be
-  released, and never re-upload a different file under the same version.
 
-**Packaging folders:** `msix/` (manifest template + generated logos), `store/` (listing text, privacy policy,
-screenshots), `winget/`, `choco/`, `scoop/` (templates + a README checklist each). The build scripts fill in the
-`__TOKENS__`; optional URL tokens that get no value make the script drop that line.
+**Packaging folders:** `msix/` (manifest template, whose `__TOKENS__` are filled in by `build-msix.ps1`, plus generated
+logos) and `store/` (privacy policy, screenshots, Store art).
 
 ## Things that bite
 
@@ -109,8 +104,8 @@ screenshots), `winget/`, `choco/`, `scoop/` (templates + a README checklist each
   - No `InvariantGlobalization`: WPF's caret crashes under it with non-English keyboard layouts.
   - `<Using Include="System.IO" />` is needed because WPF projects drop it from implicit usings.
   - Software rendering is the default (`Settings.GpuRendering`): it saves about 150 MB of graphics-driver memory.
-- **Tests run on the developer's real machine.** Installing or uninstalling (setup, `-Register`, the package
-  managers) changes the user's Start menu, HKCU Run key and Installed apps, and a running `dist\FuzzyExplore.exe` locks
+- **Tests run on the developer's real machine.** Installing or uninstalling (setup, `-Register`)
+  changes the user's Start menu, HKCU Run key and Installed apps, and a running `dist\FuzzyExplore.exe` locks
   the build output. The user normally has the setup-installed copy running: restore it afterwards (start it with
   `--autostart` so it stays quiet). Never send keystrokes to test the hotkey; use `--show` / `--preview`.
 - **New settings.** Add a property to `Settings` (JSON is source-generated through `SettingsJson`, camelCase,
